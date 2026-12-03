@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#01173A">
+<title>Eliminar mi cuenta · ATENAS</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iIzA5MTUyQiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIwMCAyMDApIHNjYWxlKC40NikgdHJhbnNsYXRlKC02MDggLTMyOSkiPjxwYXRoIGQ9Ik02MDcgNjYgTDg4NyA1OTIgTDc4NCA1OTIgTDYwNyAyNTggTDQzMCA1OTIgTDMyOSA1OTIgWiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIGQ9Ik02MDcgMzg4IEw3MDYgNTgwIEw1MDggNTgwIFoiIGZpbGw9IiM4MUNEMzUiLz48L2c+PC9zdmc+">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#01173A; --navy-2:#071F45; --green:#81CD35; --green-dark:#5A9E2A; --bg:#F5F6F8; --text:#0D1B33; --mute:#5C6B85; --line:#E4E8F0; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); }
+  a { color:var(--green-dark); }
+  header { background:linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%); padding:26px 24px; }
+  .nav-brand { display:flex; align-items:center; gap:10px; max-width:860px; margin:0 auto; }
+  .nav-brand svg { width:24px; height:24px; }
+  .nav-brand span { font-family:'Sora',sans-serif; font-weight:800; color:#fff; letter-spacing:2px; font-size:15px; }
+  main { max-width:860px; margin:0 auto; padding:48px 24px 100px; }
+  h1 { font-family:'Sora',sans-serif; font-weight:800; font-size:clamp(26px,4vw,36px); color:var(--navy); letter-spacing:-0.6px; }
+  .updated { color:var(--mute); font-size:13px; margin-top:8px; margin-bottom:36px; }
+  h2 { font-family:'Sora',sans-serif; font-weight:700; font-size:19px; color:var(--navy); margin-top:38px; margin-bottom:12px; }
+  p, li { font-size:14.5px; line-height:1.75; color:var(--text); margin-bottom:12px; }
+  ul { padding-left:20px; margin-bottom:16px; }
+  .box { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin:24px 0; }
+  footer { max-width:860px; margin:0 auto; padding:30px 24px 60px; font-size:12px; color:var(--mute); border-top:1px solid var(--line); margin-top:40px; }
+  footer a { color:var(--mute); text-decoration:underline; }
+</style>
+<style>
+  .btn{display:inline-block;border:0;border-radius:10px;padding:12px 20px;font-weight:700;font-size:14.5px;cursor:pointer;font-family:inherit}
+  .btn-red{background:#dc2626;color:#fff} .btn-navy{background:var(--navy);color:#fff}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  #msg{margin-top:14px;font-size:14px} .err{color:#dc2626} .ok{color:var(--green-dark);font-weight:600}
+</style>
+</head>
+<body>
+  <header><a class="nav-brand" href="index.html"><svg viewBox="309 46 598 566"><path d="M607 66 L887 592 L784 592 L607 258 L430 592 L329 592 Z" fill="#FFFFFF"/><path d="M607 388 L706 580 L508 580 Z" fill="#81CD35"/></svg><span>ATENAS</span></a></header>
+  <main>
+    <h1>Eliminar mi cuenta</h1>
+    <p class="updated">Puedes eliminar tu cuenta de ATENAS en cualquier momento.</p>
+    <p>Al eliminar tu cuenta se borran tu acceso (inicio de sesión con Google), tu perfil, tu foto y tus apoyos registrados. Esta acción no se puede deshacer.</p>
+    <p>Los datos que tu organización (partido, movimiento o candidato) mantiene en su propio registro, como el organigrama o su lista de afiliados, los administra esa organización. Para pedir su corrección o eliminación, contacta a tu organización.</p>
+    <p>Si tu cuenta administra una organización, no se puede eliminar desde aquí: escribe a soporte de ATENAS.</p>
+    <div class="box">
+      <div id="paso-login">
+        <p><strong>1.</strong> Inicia sesión con la cuenta de Google que quieres eliminar.</p>
+        <button class="btn btn-navy" id="btn-google" onclick="entrar()">Continuar con Google</button>
+      </div>
+      <div id="paso-borrar" style="display:none">
+        <p>Sesión iniciada como <strong id="mail"></strong></p>
+        <p><strong>2.</strong> Confirma que quieres eliminar esta cuenta de forma permanente.</p>
+        <button class="btn btn-red" id="btn-borrar" onclick="borrar()">Eliminar mi cuenta definitivamente</button>
+        <button class="btn" style="background:#e4e8f0" onclick="salir()">Cancelar</button>
+      </div>
+      <p id="msg"></p>
+    </div>
+    <p>Más información en la <a href="privacidad.html">Política de Privacidad</a>.</p>
+  </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const db = supabase.createClient('https://izyqrakicqqdzgdlmxfb.supabase.co', 'sb_publishable_LxVGpJqr_dwbcC3F5I8gfQ_j2O4UZ-H');
+const msg = document.getElementById('msg');
+async function init() {
+  const { data: { session } } = await db.auth.getSession();
+  if (session) mostrar(session.user);
+}
+function mostrar(u) {
+  document.getElementById('paso-login').style.display = 'none';
+  document.getElementById('paso-borrar').style.display = 'block';
+  document.getElementById('mail').textContent = u.email;
+}
+async function entrar() {
+  const { error } = await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+  if (error) { msg.className = 'err'; msg.textContent = error.message; }
+}
+async function salir() {
+  await db.auth.signOut({ scope: 'local' }); location.reload();
+}
+async function borrar() {
+  if (!confirm('¿Eliminar tu cuenta de forma permanente?')) return;
+  const b = document.getElementById('btn-borrar'); b.disabled = true; msg.className = ''; msg.textContent = 'Eliminando…';
+  try {
+    const { data: { user } } = await db.auth.getUser();
+    await db.storage.from('fotos-dirigentes').remove([user.id + '.jpg']);
+    await db.storage.from('fotos-candidatos').remove(['solicitudes/' + user.id + '.jpg']);
+    const { error } = await db.rpc('eliminar_mi_cuenta');
+    if (error) throw error;
+    await db.auth.signOut({ scope: 'local' });
+    document.getElementById('paso-borrar').style.display = 'none';
+    msg.className = 'ok'; msg.textContent = 'Tu cuenta fue eliminada.';
+  } catch (e) {
+    b.disabled = false; msg.className = 'err'; msg.textContent = e.message || String(e);
+  }
+}
+init();
+</script>
+</body>
+</html>
