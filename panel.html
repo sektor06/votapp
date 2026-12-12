@@ -1931,6 +1931,9 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
       </div>
 
       <div class="topbar-actions">
+        <button type="button" id="rt-badge" class="topbar-btn" onclick="refrescarVista(true)" title="Los datos se actualizan solos. Pulsa para actualizar ahora." style="gap:6px;font-size:12px;">
+          <span id="rt-dot" style="width:8px;height:8px;border-radius:50%;background:#94a3b8;display:inline-block;"></span><span id="rt-txt">Conectando…</span>
+        </button>
       </div>
     </header>
 
@@ -1956,7 +1959,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
             <div class="kpi-l">Electores en padrón</div>
           </div>
           <div class="kpi-v tab-nums" id="kpi-padron">—</div>
-          <div class="kpi-delta">San Pedro de Macorís · 9 zonas</div>
+          <div class="kpi-delta">San Pedro de Macorís · 9 estructuras</div>
         </div>
         <div class="kpi" data-tone="good">
           <div class="kpi-head">
@@ -1990,7 +1993,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
         <div class="panel">
           <div class="panel-h">
             <div>
-              <div class="panel-t">Avance por zona</div>
+              <div class="panel-t">Avance por estructura</div>
               <div class="panel-sub">Comprometidos vs total de electores</div>
             </div>
             <button type="button" class="panel-link" onclick="navTo('territorial')">
@@ -2000,7 +2003,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           </div>
           <div class="panel-b tight">
             <div class="zona-list" id="zona-list">
-              <div class="loading-row">Cargando zonas…</div>
+              <div class="loading-row">Cargando estructura…</div>
             </div>
           </div>
         </div>
@@ -2038,7 +2041,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
             <thead>
               <tr>
                 <th>Dirigente</th>
-                <th>Zona</th>
+                <th>Estructura</th>
                 <th class="num">Comprometidos</th>
                 <th class="num">Seguros</th>
                 <th class="num">Probables</th>
@@ -2144,7 +2147,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
             <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
               <input class="mf-input" id="dir-search" placeholder="Buscar por nombre…" oninput="filtrarDirigentes()" style="flex:1;min-width:180px;max-width:260px;">
               <select class="mf-input" id="dir-f-zona" onchange="filtrarDirigentes()" style="width:130px;">
-                <option value="">Todas las zonas</option>
+                <option value="">Toda la estructura</option>
                 <option>A</option><option>B</option><option>C</option><option>D</option>
                 <option>E</option><option>F</option><option>G</option><option>H</option><option>I</option>
               </select>
@@ -2168,7 +2171,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
                 <tr>
                   <th>Dirigente</th>
                   <th>Nivel / Cargo</th>
-                  <th>Zona</th>
+                  <th>Estructura</th>
                   <th>Territorio</th>
                   <th>Superior</th>
                   <th class="num">Comprometidos</th>
@@ -2193,7 +2196,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
                 <tr>
                   <th>Dirigente</th>
                   <th>Nivel</th>
-                  <th>Zona</th>
+                  <th>Estructura</th>
                   <th class="num">Comprometidos</th>
                   <th class="num">Meta</th>
                   <th class="num">% Meta</th>
@@ -2364,7 +2367,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
             <select class="mf-input" id="nd-nivel">
               <option value="">Selecciona nivel</option>
               <option value="coordinador_general">Coordinador General</option>
-              <option value="coordinador_zona">Coordinador de Zona</option>
+              <option value="coordinador_zona">Coordinador de Estructura</option>
               <option value="dirigente">Dirigente</option>
               <option value="supervisor">Supervisor</option>
               <option value="lider_comunitario">Líder Comunitario</option>
@@ -2376,12 +2379,12 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
         <div class="mf-row2">
           <div class="mf-group">
             <label class="mf-label">Cargo específico</label>
-            <input class="mf-input" id="nd-cargo" placeholder="Presidente de zona, Coordinador…">
+            <input class="mf-input" id="nd-cargo" placeholder="Presidente de estructura, Coordinador…">
           </div>
           <div class="mf-group">
-            <label class="mf-label">Zona asignada</label>
+            <label class="mf-label">Estructura asignada</label>
             <select class="mf-input" id="nd-zona" onchange="cargarRecintosPorZona()">
-              <option value="">Selecciona zona</option>
+              <option value="">Selecciona estructura</option>
               <option>A</option><option>B</option><option>C</option><option>D</option>
               <option>E</option><option>F</option><option>G</option><option>H</option><option>I</option>
             </select>
@@ -2391,7 +2394,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <div class="mf-group">
             <label class="mf-label">Recinto asignado <span style="color:var(--mute);font-weight:400;">(recomendado para modo offline)</span></label>
             <select class="mf-input" id="nd-recinto">
-              <option value="">Primero selecciona una zona</option>
+              <option value="">Primero selecciona una estructura</option>
             </select>
           </div>
           <div class="mf-group">
@@ -2443,7 +2446,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <div class="mf-group">
             <label class="mf-label">Nivel territorial *<span style="color:var(--mute);font-weight:400;"> — qué tanto puede ver</span></label>
             <select class="mf-input" id="nd-nivel-territorial" onchange="cambiarNivelTerritorial()">
-              <option value="sectorial">Sectorial — solo su zona</option>
+              <option value="sectorial">Sectorial — solo su estructura</option>
               <option value="municipal">Municipal — todo el municipio</option>
               <option value="provincial">Provincial — toda la provincia</option>
               <option value="regional">Regional — toda la región</option>
@@ -2479,7 +2482,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <input class="mf-input" id="rec-q" type="search" placeholder="Buscar recinto por nombre o código…" oninput="renderRecintosPanel()" style="flex:1;min-width:220px;max-width:360px;">
           <select class="mf-input" id="rec-f-mun" onchange="renderRecintosPanel()" style="width:200px;"><option value="">Todos los municipios</option></select>
           <select class="mf-input" id="rec-f-circ" onchange="renderRecintosPanel()" style="width:200px;"><option value="">Todas las circunscripciones</option></select>
-          <select class="mf-input" id="rec-f-zona" onchange="renderRecintosPanel()" style="width:180px;"><option value="">Todas las zonas</option></select>
+          <select class="mf-input" id="rec-f-zona" onchange="renderRecintosPanel()" style="width:180px;"><option value="">Todas las estructuras</option></select>
         </div>
       </div>
 
@@ -2492,7 +2495,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
                 <th>Nombre</th>
                 <th>Municipio</th>
                 <th>Circunscripción</th>
-                <th>Zona</th>
+                <th>Estructura</th>
                 <th class="num">Electores</th>
                 <th class="num">Militantes PRM</th>
                 <th class="num">Colegios</th>
@@ -2512,7 +2515,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
       <div class="content-h">
         <div class="content-h-l">
           <h1 class="content-title">Ubicación de Recintos</h1>
-          <p class="content-sub">Distribución geográfica de recintos por zona</p>
+          <p class="content-sub">Distribución geográfica de recintos por estructura</p>
         </div>
       </div>
 
@@ -2556,7 +2559,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <select class="mf-input" id="og-select-muni" onchange="ogCambiarMuni()" style="width:230px;display:none;"></select>
           <span id="og-flecha2" style="display:none;color:var(--mute);">›</span>
           <select class="mf-input" id="og-select-zona" onchange="ogCambiarZona()" style="width:200px;display:none;">
-            <option value="">Selecciona zona…</option>
+            <option value="">Selecciona estructura…</option>
           </select>
           <button type="button" id="og-btn-nueva" class="btn-qr" onclick="ogNuevaEstructura()" style="display:none;padding:7px 12px;font-size:12px;">+ Nueva</button>
         </div>
@@ -2703,7 +2706,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
               <option value="coordinador">Coordinador</option>
             </select>
             <select class="mf-input" id="afil-f-zona" onchange="filtrarAfiliados()" style="width:120px;">
-              <option value="">Todas las zonas</option>
+              <option value="">Toda la estructura</option>
               <option>A</option><option>B</option><option>C</option><option>D</option>
               <option>E</option><option>F</option><option>G</option><option>H</option><option>I</option>
             </select>
@@ -2730,7 +2733,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
                 <th>Nombre</th>
                 <th>Cédula</th>
                 <th>Tipo</th>
-                <th>Zona</th>
+                <th>Estructura</th>
                 <th>Sector</th>
                 <th>Teléfono</th>
                 <th>Fuente</th>
@@ -2787,9 +2790,9 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
             </select>
           </div>
           <div class="mf-group">
-            <label class="mf-label">Zona</label>
+            <label class="mf-label">Estructura</label>
             <select class="mf-input" id="afil-zona">
-              <option value="">Selecciona zona</option>
+              <option value="">Selecciona estructura</option>
               <option>A</option><option>B</option><option>C</option><option>D</option>
               <option>E</option><option>F</option><option>G</option><option>H</option><option>I</option>
             </select>
@@ -2886,7 +2889,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
                 <option value="senador">Senador/a</option>
               </optgroup>
               <optgroup label="Partido">
-                <option value="coordinador_zona">Coordinador de Zona</option>
+                <option value="coordinador_zona">Coordinador de Estructura</option>
                 <option value="delegado">Delegado/a</option>
                 <option value="presidente_comite">Presidente de Comité</option>
                 <option value="otro_partido">Otro cargo partido</option>
@@ -2901,7 +2904,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
               <option value="retirado">Retirado</option>
             </select>
             <select class="mf-input" id="asp-f-zona" onchange="filtrarAspirantes()" style="width:120px;">
-              <option value="">Todas las zonas</option>
+              <option value="">Toda la estructura</option>
               <option>A</option><option>B</option><option>C</option><option>D</option>
               <option>E</option><option>F</option><option>G</option><option>H</option><option>I</option>
             </select>
@@ -2918,7 +2921,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
                 <th>Aspirante</th>
                 <th>Cédula</th>
                 <th>Posición</th>
-                <th>Zona</th>
+                <th>Estructura</th>
                 <th>Estado</th>
                 <th>Apoyo estimado</th>
                 <th>Teléfono</th>
@@ -3034,7 +3037,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
                 <option value="senador">Senador/a</option>
               </optgroup>
               <optgroup label="Cargos del Partido">
-                <option value="coordinador_zona">Coordinador de Zona</option>
+                <option value="coordinador_zona">Coordinador de Estructura</option>
                 <option value="delegado">Delegado/a</option>
                 <option value="presidente_comite">Presidente de Comité</option>
                 <option value="otro_partido">Otro cargo partido</option>
@@ -3054,9 +3057,9 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
         </div>
         <div class="mf-row2">
           <div class="mf-group">
-            <label class="mf-label">Zona</label>
+            <label class="mf-label">Estructura</label>
             <select class="mf-input" id="asp-zona">
-              <option value="">Selecciona zona</option>
+              <option value="">Selecciona estructura</option>
               <option>A</option><option>B</option><option>C</option><option>D</option>
               <option>E</option><option>F</option><option>G</option><option>H</option><option>I</option>
             </select>
@@ -3140,7 +3143,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
       <div class="content-h">
         <div class="content-h-l">
           <h1 class="content-title">Encuestas</h1>
-          <p class="content-sub" id="enc-sub">Encuestas dinámicas · estratificadas por zona</p>
+          <p class="content-sub" id="enc-sub">Encuestas dinámicas · estratificadas por estructura</p>
         </div>
         <div class="content-h-r">
           <button class="btn-primary" onclick="abrirModalEncuesta()" style="display:flex;align-items:center;gap:5px;font-size:12px;padding:8px 14px;">
@@ -3213,7 +3216,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
             <option value="">Selecciona una encuesta…</option>
           </select>
           <select class="mf-input" id="enc-f-zona" onchange="cargarResultados()" style="width:130px;">
-            <option value="">Todas las zonas</option>
+            <option value="">Toda la estructura</option>
             <option>A</option><option>B</option><option>C</option><option>D</option>
             <option>E</option><option>F</option><option>G</option><option>H</option><option>I</option>
           </select>
@@ -3251,7 +3254,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
                 <select class="mf-input" id="cruce-por">
                   <option value="sexo">Sexo</option>
                   <option value="rango_edad">Rango de edad</option>
-                  <option value="zona">Zona</option>
+                  <option value="zona">Estructura</option>
                 </select>
               </div>
               <button class="btn-primary" onclick="generarCruceVariables()" style="font-size:12px;padding:9px 16px;">Generar cruce</button>
@@ -3271,7 +3274,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
             <table class="dt" id="enc-tabla-zonas">
               <thead>
                 <tr>
-                  <th>Zona</th>
+                  <th>Estructura</th>
                   <th class="num">Respuestas</th>
                   <th class="num">Cuota objetivo</th>
                   <th class="num">Avance</th>
@@ -3289,7 +3292,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <div class="panel-b tight">
             <table class="dt">
               <thead>
-                <tr><th>Cédula</th><th>Zona</th><th>Sexo</th><th>Rango edad</th><th>Modalidad</th><th>Fecha</th><th>Estado</th></tr>
+                <tr><th>Cédula</th><th>Estructura</th><th>Sexo</th><th>Rango edad</th><th>Modalidad</th><th>Fecha</th><th>Estado</th></tr>
               </thead>
               <tbody id="enc-resp-tb">
                 <tr><td colspan="7" class="loading-row">Selecciona una encuesta…</td></tr>
@@ -3310,7 +3313,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
         <div class="modal-sticky-body">
         <div class="mf-group">
           <label class="mf-label">Nombre de la encuesta *</label>
-          <input class="mf-input" id="enc-nombre" placeholder="Encuesta Julio 2026 — Zona Norte">
+          <input class="mf-input" id="enc-nombre" placeholder="Encuesta Julio 2026 — Estructura Norte">
         </div>
         <div class="mf-row2">
           <div class="mf-group">
@@ -3360,7 +3363,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           </div>
         </div>
         <div class="mf-group" id="enc-alcance-detalle-wrap" style="display:none;">
-          <label class="mf-label" id="enc-alcance-detalle-label">Zona</label>
+          <label class="mf-label" id="enc-alcance-detalle-label">Estructura</label>
           <select class="mf-input" id="enc-alcance-detalle" multiple size="6" style="height:auto;" onchange="confirmarSeleccionAlcance()"></select>
           <div style="font-size:11px;color:var(--mute);margin-top:4px;">Mantené Ctrl (o Cmd) para elegir varias, y esperá un segundo para confirmar</div>
         </div>
@@ -3424,7 +3427,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
         </div>
         <div class="mf-group">
           <label class="mf-label">Descripción / objetivo</label>
-          <textarea class="mf-input" id="enc-descripcion" rows="2" placeholder="Medir intención de voto en zona norte…" style="resize:vertical;"></textarea>
+          <textarea class="mf-input" id="enc-descripcion" rows="2" placeholder="Medir intención de voto en estructura norte…" style="resize:vertical;"></textarea>
         </div>
         <div class="mf-group">
           <label class="mf-label">¿Evalúa a algún aspirante? (opcional)</label>
@@ -3535,13 +3538,13 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           </div>
           <div class="mf-row2">
             <div class="mf-group">
-              <label class="mf-label">Zona asignada *</label>
+              <label class="mf-label">Estructura asignada *</label>
               <select class="mf-input" id="asig-zona">
-                <option value="A">Zona A</option><option value="B">Zona B</option>
-                <option value="C">Zona C</option><option value="D">Zona D</option>
-                <option value="E">Zona E</option><option value="F">Zona F</option>
-                <option value="G">Zona G</option><option value="H">Zona H</option>
-                <option value="I">Zona I</option>
+                <option value="A">Estructura A</option><option value="B">Estructura B</option>
+                <option value="C">Estructura C</option><option value="D">Estructura D</option>
+                <option value="E">Estructura E</option><option value="F">Estructura F</option>
+                <option value="G">Estructura G</option><option value="H">Estructura H</option>
+                <option value="I">Estructura I</option>
               </select>
             </div>
             <div class="mf-group">
@@ -3639,7 +3642,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
         <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:13px;margin-bottom:8px;">Sexo (automático)</div>
         <div id="pond-sexo-tabla" style="margin-bottom:16px;font-size:12px;"></div>
 
-        <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:13px;margin-bottom:8px;">Zona (automático)</div>
+        <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:13px;margin-bottom:8px;">Estructura (automático)</div>
         <div id="pond-zona-tabla" style="margin-bottom:16px;font-size:12px;max-height:180px;overflow-y:auto;"></div>
 
         <div id="pond-recuerdo-wrap" style="display:none;">
@@ -3766,7 +3769,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
         </div>
         <div class="panel"><div class="panel-b tight">
           <table class="dt">
-            <thead><tr><th>Placa</th><th>Tipo</th><th>Chofer</th><th>Teléfono</th><th>Zona</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <thead><tr><th>Placa</th><th>Tipo</th><th>Chofer</th><th>Teléfono</th><th>Estructura</th><th>Estado</th><th>Acciones</th></tr></thead>
             <tbody id="pres-veh-tb"><tr><td colspan="7" class="loading-row">Cargando…</td></tr></tbody>
           </table>
         </div></div>
@@ -3820,7 +3823,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
             <input class="mf-input" id="mont-search" placeholder="Buscar por recinto o delegado…" oninput="filtrarMontaje()" style="flex:1;min-width:200px;max-width:280px;">
             <select class="mf-input" id="mont-f-zona" onchange="filtrarMontaje()" style="width:130px;">
-              <option value="">Todas las zonas</option>
+              <option value="">Toda la estructura</option>
               <option>A</option><option>B</option><option>C</option><option>D</option>
               <option>E</option><option>F</option><option>G</option><option>H</option><option>I</option>
             </select>
@@ -3859,7 +3862,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
       <div id="mpanel-delegados" style="display:none;">
         <div class="panel"><div class="panel-b tight">
           <table class="dt">
-            <thead><tr><th>Miembro</th><th>Cédula</th><th>Cargo</th><th>Recinto</th><th>Zona</th><th>Colegio</th><th>Teléfono</th><th class="num">Pago</th><th>Acciones</th></tr></thead>
+            <thead><tr><th>Miembro</th><th>Cédula</th><th>Cargo</th><th>Recinto</th><th>Estructura</th><th>Colegio</th><th>Teléfono</th><th class="num">Pago</th><th>Acciones</th></tr></thead>
             <tbody id="mont-del-tb"><tr><td colspan="8" class="loading-row">Cargando…</td></tr></tbody>
           </table>
         </div></div>
@@ -4076,9 +4079,9 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
         </div>
         <div class="mf-row2">
           <div class="mf-group">
-            <label class="mf-label">Zona</label>
+            <label class="mf-label">Estructura</label>
             <select class="mf-input" id="del-zona">
-              <option value="">Selecciona zona</option>
+              <option value="">Selecciona estructura</option>
               <option>A</option><option>B</option><option>C</option><option>D</option>
               <option>E</option><option>F</option><option>G</option><option>H</option><option>I</option>
             </select>
@@ -4252,7 +4255,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <table class="dt">
             <thead>
               <tr>
-                <th>Mesa</th><th>Zona</th><th>Recinto</th>
+                <th>Mesa</th><th>Estructura</th><th>Recinto</th>
                 <th>Delegado</th>
                 <th class="num">Votos PRM reportados</th>
                 <th>Hora</th>
@@ -4313,7 +4316,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
               <tr>
                 <th>Delegado</th>
                 <th>Recinto</th>
-                <th>Zona</th>
+                <th>Estructura</th>
                 <th>Mesa</th>
                 <th class="num">PRM</th>
                 <th class="num">PLD</th>
@@ -4429,7 +4432,7 @@ function exportarPadronResultados() {
   if (!padronUltimosResultados.length) { alert('Primero busca electores; se exportan los resultados que ves en pantalla.'); return; }
   exportarDatos({
     archivo: 'padron_resultados', titulo: 'Padrón electoral · resultados de búsqueda',
-    headers: ['Nombre','Cédula','Zona','Afiliación','Clasificación','Comprometido'],
+    headers: ['Nombre','Cédula','Estructura','Afiliación','Clasificación','Comprometido'],
     rows: padronUltimosResultados.map(e => [e.nombre||'', e.cedula||'', e.zona||'', e.afiliacion||'', e.clasificacion||'', e.comprometido ? 'Sí' : 'No'])
   });
 }
@@ -4804,6 +4807,7 @@ async function showApp() {
 
   loadDashboard();
   verificarSolicitudesPendientes();
+  iniciarTiempoReal(org.id);
 }
 
 function mostrarPantallaBloqueada(org) {
@@ -4864,6 +4868,100 @@ function aplicarApariencia(org, config) {
 async function verificarSolicitudesPendientes() {
   const { count } = await db.from('solicitudes_afiliacion').select('id', { count: 'exact', head: true }).eq('estado', 'pendiente');
   actualizarBadgeSolicitudes(count || 0);
+}
+
+// ═══ TIEMPO REAL ═══
+// Los cambios de la organización llegan por Realtime (tabla rt_avisos, solo "qué tabla cambió").
+// Respaldo: al volver a la pestaña, al reconectar y un sondeo suave si el canal no está activo.
+let _rtCanal = null, _rtOrgId = null, _rtDeb = null, _rtTick = null;
+let _rtEstado = 'conectando', _rtUltimoRefresco = 0, _rtPendiente = false, _rtTablas = new Set(), _rtEnCurso = false;
+
+function rtPintar() {
+  const dot = document.getElementById('rt-dot'), txt = document.getElementById('rt-txt');
+  if (!dot || !txt) return;
+  const vivo = _rtEstado === 'SUBSCRIBED';
+  dot.style.background = vivo ? '#22c55e' : (_rtEstado === 'conectando' ? '#94a3b8' : '#f59e0b');
+  txt.textContent = vivo ? 'En vivo' : (_rtEstado === 'conectando' ? 'Conectando…' : 'Reconectando…');
+}
+
+function iniciarTiempoReal(orgId) {
+  if (!orgId) return;
+  if (_rtCanal && _rtOrgId === orgId) return;
+  detenerTiempoReal();
+  _rtOrgId = orgId;
+  try {
+    _rtCanal = db.channel('avisos-' + orgId)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'rt_avisos', filter: 'organizacion_id=eq.' + orgId }, (p) => {
+        const t = p && p.new && p.new.tabla; if (t) _rtTablas.add(t);
+        rtProgramar();
+      })
+      .subscribe((estado) => {
+        _rtEstado = estado; rtPintar();
+        if (estado === 'SUBSCRIBED') rtProgramar(); // por si algo cambió mientras se conectaba
+      });
+  } catch (e) { _rtEstado = 'error'; rtPintar(); }
+  document.addEventListener('visibilitychange', rtAlVolver);
+  window.addEventListener('online', rtAlVolver);
+  _rtTick = setInterval(rtSondeo, 5000);
+  _rtUltimoRefresco = Date.now();
+  rtPintar();
+}
+
+function detenerTiempoReal() {
+  try { if (_rtCanal) db.removeChannel(_rtCanal); } catch (e) {}
+  _rtCanal = null; _rtOrgId = null;
+  clearInterval(_rtTick); clearTimeout(_rtDeb);
+  document.removeEventListener('visibilitychange', rtAlVolver);
+  window.removeEventListener('online', rtAlVolver);
+}
+
+function rtProgramar() { clearTimeout(_rtDeb); _rtDeb = setTimeout(() => refrescarVista(false), 600); }
+function rtAlVolver() { if (!document.hidden) refrescarVista(false); }
+
+// Cada 5 s decide si hace falta refrescar: reintenta lo pendiente; sin canal activo refresca cada 15 s; con canal, cada 2 min por seguridad.
+function rtSondeo() {
+  if (document.hidden) return;
+  const edad = Date.now() - _rtUltimoRefresco;
+  if (_rtPendiente) { refrescarVista(false); return; }
+  const limite = _rtEstado === 'SUBSCRIBED' ? 120000 : 15000;
+  if (edad >= limite) refrescarVista(false);
+}
+
+// ¿Está el usuario escribiendo o con una ventana abierta? Entonces no tocamos la pantalla.
+function rtUsuarioOcupado() {
+  if (document.querySelector('.modal-bg.show')) return true;
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== 'global-search' && a.type !== 'button') {
+    const v = (a.value || '').toString();
+    if (a.tagName !== 'SELECT' && v.length) return true;
+  }
+  return false;
+}
+
+async function refrescarVista(forzar) {
+  if (_rtEnCurso) { _rtPendiente = true; return; }
+  if (!forzar && rtUsuarioOcupado()) { _rtPendiente = true; return; }
+  _rtEnCurso = true; _rtPendiente = false;
+  const tablas = _rtTablas; _rtTablas = new Set();
+  window._rtSilencioso = !forzar;
+  try {
+    const v = window._vistaActual || 'dashboard';
+    verificarSolicitudesPendientes();
+    if (v === 'dashboard') await loadDashboard();
+    else if (v === 'candidatos') await loadCandidatos();
+    else if (v === 'afiliados') await loadAfiliados();
+    else if (v === 'solicitudes') await loadSolicitudes();
+    else if (v === 'dirigencial') await loadDirigentes();
+    else if (v === 'seguimiento') await loadSeguimiento();
+    else if (v === 'conteo') await loadConteoFinal();
+    else if (v === 'organigrama') {
+      if (tablas.has('zonas_organizacion')) { ogZonasCache = null; await ogInit(); }
+      else if (ogNivel === 'provincial' || ogNivel === 'municipal' || (ogNivel === 'zonal' && ogZonaId)) await ogCargarInstancia();
+    }
+    else if (v === 'accesos') await loadAccesos();
+    _rtUltimoRefresco = Date.now();
+  } catch (e) { /* el siguiente ciclo lo reintenta */ }
+  finally { window._rtSilencioso = false; _rtEnCurso = false; }
 }
 
 // ═══ NAV ═══
@@ -5219,7 +5317,7 @@ async function initMapaZonas() {
     marker.bindPopup(`
       <div style="min-width: 220px;">
         <div style="font-family: Sora, sans-serif; font-weight: 700; font-size: 13px; color: ${color}; margin-bottom: 4px;">
-          Zona ${r.zona} · Recinto ${r.codigo}
+          Estructura ${r.zona} · Recinto ${r.codigo}
         </div>
         <div style="font-size: 12.5px; font-weight: 600; margin-bottom: 8px; color: #0f172a; line-height: 1.35;">
           ${esc(r.nombre || 'Sin nombre')}
@@ -5261,7 +5359,7 @@ async function initMapaZonas() {
       <div class="map-legend-row"><div class="map-legend-dot" style="background:${esc(COLOR_PARTIDO.PLD)}"></div>PLD</div>
       <div class="map-legend-row"><div class="map-legend-dot" style="background:${esc(COLOR_PARTIDO.FP)}"></div>Fuerza del Pueblo</div>
       <div class="map-legend-row"><div class="map-legend-dot" style="background:${esc(COLOR_PARTIDO.ND)}"></div>Sin dato</div>
-      <div class="map-legend-sub">La letra es la zona.<br>El tamaño es el número de electores.</div>
+      <div class="map-legend-sub">La letra es la estructura.<br>El tamaño es el número de electores.</div>
     `;
     return div;
   };
@@ -5335,7 +5433,7 @@ async function loadZonas() {
   }
 
   if (!zonasData || zonasData.length === 0) {
-    list.innerHTML = '<div class="empty"><div class="empty-t">Sin datos de zonas</div></div>';
+    list.innerHTML = '<div class="empty"><div class="empty-t">Sin datos de estructura</div></div>';
     return;
   }
 
@@ -5345,7 +5443,7 @@ async function loadZonas() {
       <div class="zona-item">
         <div class="zona-letter">${esc(z.zona)}</div>
         <div class="zona-info">
-          <div class="zona-name">Zona ${esc(z.zona)}</div>
+          <div class="zona-name">Estructura ${esc(z.zona)}</div>
           <div class="zona-meta">${fmtNum(z.comprometidos)} de ${fmtNum(z.total)} electores</div>
         </div>
         <div class="zona-bar"><div class="zona-bar-fill" style="width:${Math.min(pct, 100)}%"></div></div>
@@ -5650,7 +5748,7 @@ async function doSearchPadron(q, page = 0) {
       <div class="elector-avatar ${e.comprometido ? 'committed' : ''}">${ini(e.nombre)}${e.cedula ? `<img class="elector-avatar-img" data-pf="${esc(e.cedula)}" alt="" onerror="this.remove()">` : ''}</div>
       <div class="elector-info">
         <div class="elector-name">${esc(e.nombre)}</div>
-        <div class="elector-meta">${esc(e.cedula)} · ${e.zona ? 'Zona ' + e.zona : 'Sin zona'}</div>
+        <div class="elector-meta">${esc(e.cedula)} · ${e.zona ? 'Estructura ' + e.zona : 'Sin estructura'}</div>
       </div>
       <div class="elector-tags">
         ${e.afiliacion ? `<span class="pill ${esc(afilP[e.afiliacion] || 'pill-mute')}">${esc(e.afiliacion)}</span>` : ''}
@@ -5752,7 +5850,7 @@ async function openFicha(id) {
       <div class="ficha-row"><span class="ficha-row-l">Recinto</span><span class="ficha-row-v">${esc(e.recinto_nombre || '—')}</span></div>
       <div class="ficha-row"><span class="ficha-row-l">Código recinto</span><span class="ficha-row-v">${esc(e.recinto_codigo || '—')}</span></div>
       <div class="ficha-row"><span class="ficha-row-l">Colegio</span><span class="ficha-row-v">${esc(e.colegio_numero || '—')}</span></div>
-      <div class="ficha-row"><span class="ficha-row-l">Zona</span><span class="ficha-row-v">${esc(e.zona || '—')}</span></div>
+      <div class="ficha-row"><span class="ficha-row-l">Estructura</span><span class="ficha-row-v">${esc(e.zona || '—')}</span></div>
     </div>
 
     ${(e.celular || e.telefono || e.direccion) ? `
@@ -6011,7 +6109,7 @@ function actualizarOpcionesCruce() {
   sel.innerHTML = `
     <option value="sexo">Sexo</option>
     <option value="rango_edad">Rango de edad</option>
-    <option value="zona">Zona</option>
+    <option value="zona">Estructura</option>
     ${otrasPreguntas.length ? '<option disabled>──────────</option>' : ''}
     ${otrasPreguntas.map(p => `<option value="preg:${esc(p.id)}">${esc(p.texto)}</option>`).join('')}
   `;
@@ -6048,7 +6146,7 @@ async function generarCruceVariables() {
   respuestasData.forEach(r => {
     if (cruzarPor === 'sexo') valorCol[r.id] = r.sexo || 'Sin dato';
     else if (cruzarPor === 'rango_edad') valorCol[r.id] = r.rango_edad || 'Sin dato';
-    else if (cruzarPor === 'zona') valorCol[r.id] = r.zona ? `Zona ${r.zona}` : 'Sin dato';
+    else if (cruzarPor === 'zona') valorCol[r.id] = r.zona ? `Estructura ${r.zona}` : 'Sin dato';
   });
   if (esOtraPregunta) {
     (detalles || []).filter(d => d.pregunta_id === pregBId).forEach(d => {
@@ -6078,7 +6176,7 @@ async function generarCruceVariables() {
   const totalesCol = {};
   columnas.forEach(c => { totalesCol[c] = filas.reduce((a, f) => a + matriz[f][c], 0); });
 
-  const CRUCE_LABEL = { sexo: 'Sexo', rango_edad: 'Rango de edad', zona: 'Zona' };
+  const CRUCE_LABEL = { sexo: 'Sexo', rango_edad: 'Rango de edad', zona: 'Estructura' };
   const colLabel = esOtraPregunta ? pregB.texto : (CRUCE_LABEL[cruzarPor] || cruzarPor);
 
   let html = `<table class="dt"><thead><tr><th>${esc(pregA.texto)}</th>`;
@@ -6134,7 +6232,7 @@ async function cargarResultados() {
   if (asps.length) {
     aspVincEl.style.display = 'block';
     aspVincEl.innerHTML = `<span style="font-size:11px;color:var(--mute);margin-right:6px;">Evaluando a:</span>` +
-      asps.map(a => `<span class="pill pill-info" style="font-size:11px;margin-right:4px;">👤 ${esc(a.nombre)} — ${esc(a.posicion||'')}${a.zona?' (Zona '+a.zona+')':''}</span>`).join('');
+      asps.map(a => `<span class="pill pill-info" style="font-size:11px;margin-right:4px;">👤 ${esc(a.nombre)} — ${esc(a.posicion||'')}${a.zona?' (Estructura '+a.zona+')':''}</span>`).join('');
   } else {
     aspVincEl.style.display = 'none';
   }
@@ -6154,7 +6252,7 @@ async function cargarResultados() {
     const hayObjetivos = Object.keys(pesos).length && Object.values(pesos).some(w => w !== 1);
     avisoEl.style.display = 'block';
     avisoEl.textContent = hayObjetivos
-      ? 'Mostrando resultados ponderados (ajustados por sexo, zona y/o recuerdo de voto según los objetivos configurados).'
+      ? 'Mostrando resultados ponderados (ajustados por sexo, estructura y/o recuerdo de voto según los objetivos configurados).'
       : 'No hay objetivos de ponderación configurados todavía — usá el botón "⚖️ Ponderación" para definirlos. Mostrando datos sin ajustar.';
   } else {
     avisoEl.style.display = 'none';
@@ -6170,7 +6268,7 @@ async function cargarResultados() {
     const cuotaZona = (cuotas||[]).filter(c=>c.zona===z).reduce((a,c)=>a+(c.cuota_objetivo||0),0);
     if (!zResp.length && !cuotaZona) return '';
     return `<tr>
-      <td><span class="pill pill-info">Zona ${z}</span></td>
+      <td><span class="pill pill-info">Estructura ${z}</span></td>
       <td class="num">${zResp.length}</td>
       <td class="num">${cuotaZona||'—'}</td>
       <td class="num" style="font-weight:700;color:var(--prm);">${cuotaZona?pct(zResp.length,cuotaZona)+'%':'—'}</td>
@@ -6288,7 +6386,7 @@ async function cargarZonasDelMunicipio(municipioId, selectId, multiple) {
   const sel = document.getElementById(selectId);
   const { data } = await db.from('zonas_organizacion').select('id, nombre')
     .eq('municipio_id', municipioId).eq('organizacion_id', currentOrg?.id).order('nombre');
-  const opts = (data || []).map(z => `<option value="${esc(z.id)}">Zona ${esc(z.nombre)}</option>`).join('');
+  const opts = (data || []).map(z => `<option value="${esc(z.id)}">Estructura ${esc(z.nombre)}</option>`).join('');
   sel.innerHTML = multiple ? opts : ('<option value="">Selecciona</option>' + opts);
 }
 
@@ -6411,7 +6509,7 @@ async function cambiarMunicipioEncuesta() {
   const wrapDetalle = document.getElementById('enc-alcance-detalle-wrap');
 
   if (alcance === 'zonal') {
-    label.textContent = 'Zonas';
+    label.textContent = 'Estructuras (zonas)';
     wrapDetalle.style.display = 'block';
     await cargarZonasDelMunicipio(municipioId, 'enc-alcance-detalle', true);
     return;
@@ -6504,7 +6602,7 @@ async function abrirModalEncuesta() {
   const { data: aspirantes } = await db.from('aspirantes').select('id, nombre, posicion, zona').order('nombre');
   const selAsp = document.getElementById('enc-aspirantes');
   selAsp.innerHTML = (aspirantes||[]).map(a =>
-    `<option value="${esc(a.id)}">${esc(a.nombre)} — ${esc(a.posicion||'')}${a.zona?' (Zona '+a.zona+')':''}</option>`
+    `<option value="${esc(a.id)}">${esc(a.nombre)} — ${esc(a.posicion||'')}${a.zona?' (Estructura '+a.zona+')':''}</option>`
   ).join('') || '<option disabled>No hay aspirantes registrados</option>';
 }
 
@@ -6768,7 +6866,7 @@ async function abrirModalEncuestadores(encuestaId) {
   dirigentesTmp = dirigentes || [];
   const sel = document.getElementById('asig-persona');
   sel.innerHTML = dirigentesTmp.map(d =>
-    `<option value="${esc(d.id)}" data-zona="${esc(d.zona||'')}">${esc(d.nombre)} — ${d.nivel==='activista'?'Activista':'Dirigente'} (Zona ${esc(d.zona||'—')})</option>`
+    `<option value="${esc(d.id)}" data-zona="${esc(d.zona||'')}">${esc(d.nombre)} — ${d.nivel==='activista'?'Activista':'Dirigente'} (Estructura ${esc(d.zona||'—')})</option>`
   ).join('');
   autocompletarZonaAsignada();
 
@@ -6804,7 +6902,7 @@ async function cargarEncuestadoresAsignados(encuestaId) {
       <div>
         <div style="font-size:13px;font-weight:600;color:var(--text);">${esc(a.dirigentes?.nombre||'—')}</div>
         <div style="font-size:11px;color:var(--mute);margin-top:2px;">
-          ${a.dirigentes?.nivel==='activista'?'Activista':'Dirigente'} · Zona ${a.zona_asignada} · Meta ${a.meta_asignada||0} · Completadas ${a.completadas||0}
+          ${a.dirigentes?.nivel==='activista'?'Activista':'Dirigente'} · Estructura ${a.zona_asignada} · Meta ${a.meta_asignada||0} · Completadas ${a.completadas||0}
         </div>
       </div>
       <button class="btn-qr" onclick="quitarEncuestador('${esc(a.id)}')" style="padding:6px 10px;">Quitar</button>
@@ -6888,7 +6986,7 @@ async function abrirModalPonderacion() {
 
   document.getElementById('pond-zona-tabla').innerHTML = Object.entries(zonaCount).sort().map(([zona,n]) => {
     const pct = (100*n/totalPadron).toFixed(1);
-    return `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line);"><span>Zona ${zona}</span><span style="font-weight:700;">${pct}%</span><input type="hidden" class="pond-zona-input" data-valor="${zona}" value="${pct}"></div>`;
+    return `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line);"><span>Estructura ${zona}</span><span style="font-weight:700;">${pct}%</span><input type="hidden" class="pond-zona-input" data-valor="${zona}" value="${pct}"></div>`;
   }).join('') || '<span style="color:var(--mute);">Sin datos del padrón para este alcance.</span>';
 
   // 2. Ver si hay pregunta de recuerdo_voto para pedir el dato real manual
@@ -7047,7 +7145,7 @@ async function generarReporte() {
     const zResp = (respuestas||[]).filter(r=>r.zona===z);
     const cuotaZona = (cuotas||[]).filter(c=>c.zona===z).reduce((a,c)=>a+(c.cuota_objetivo||0),0);
     if (!zResp.length && !cuotaZona) return '';
-    return `<tr><td style="padding:3px 0;">Zona ${z}</td><td style="text-align:right;">${zResp.length}</td><td style="text-align:right;">${cuotaZona||'—'}</td></tr>`;
+    return `<tr><td style="padding:3px 0;">Estructura ${z}</td><td style="text-align:right;">${zResp.length}</td><td style="text-align:right;">${cuotaZona||'—'}</td></tr>`;
   }).join('');
 
   let narrativaPreguntas = '';
@@ -7116,11 +7214,11 @@ async function generarReporte() {
 
     <h3 style="font-family:'Sora',sans-serif;font-size:14px;border-bottom:1px solid ${cLine};padding-bottom:6px;">Cobertura de la muestra</h3>
     <p>Se recolectaron <b>${fmtNum(totalResp)}</b> respuestas de una muestra objetivo de <b>${fmtNum(enc.muestra_objetivo||0)}</b>, alcanzando un <b>${avancePct}%</b> de avance. Perfil de la muestra: <b>${mujeresRep}</b> mujeres y <b>${hombresRep}</b> hombres${edadTopRep ? `, con el rango de edad <b>${esc(edadTopRep[0])}</b> como el más frecuente` : ''}.</p>
-    ${filasZona ? `<table style="width:100%;font-size:13px;margin-bottom:14px;"><tr style="color:${cMute};"><td>Zona</td><td style="text-align:right;">Respuestas</td><td style="text-align:right;">Cuota</td></tr>${filasZona}</table>` : ''}
+    ${filasZona ? `<table style="width:100%;font-size:13px;margin-bottom:14px;"><tr style="color:${cMute};"><td>Estructura</td><td style="text-align:right;">Respuestas</td><td style="text-align:right;">Cuota</td></tr>${filasZona}</table>` : ''}
 
     <h3 style="font-family:'Sora',sans-serif;font-size:14px;border-bottom:1px solid ${cLine};padding-bottom:6px;">Calidad de los datos</h3>
     <p>${sospechosas>0 ? `⚠️ Se detectaron <b>${sospechosas}</b> respuesta(s) marcadas como sospechosas por opción trampa. Se recomienda revisarlas antes de usar los resultados finales.` : 'No se detectaron respuestas sospechosas.'}</p>
-    <p>${pesos ? 'Los resultados de este reporte están <b>ponderados</b> (ajustados por sexo, zona y/o recuerdo de voto según los objetivos configurados).' : 'Esta encuesta no tiene objetivos de ponderación configurados — los resultados mostrados son crudos, sin ajustar.'}</p>
+    <p>${pesos ? 'Los resultados de este reporte están <b>ponderados</b> (ajustados por sexo, estructura y/o recuerdo de voto según los objetivos configurados).' : 'Esta encuesta no tiene objetivos de ponderación configurados — los resultados mostrados son crudos, sin ajustar.'}</p>
 
     <h3 style="font-family:'Sora',sans-serif;font-size:14px;border-bottom:1px solid ${cLine};padding-bottom:6px;margin-top:18px;">Resultados por pregunta</h3>
     ${narrativaPreguntas}
@@ -7541,7 +7639,7 @@ async function loadActas() {
   tb.innerHTML = actas.map(a => `<tr${a.estado === 'conflicto' ? ' style="background:#fef2f2;"' : ''}>
     <td class="bold" style="font-size:12px;">${esc(a.dirigente_nombre||'—')}</td>
     <td style="font-size:12px;color:var(--mute);">${esc(a.recinto_codigo||'—')}</td>
-    <td>${a.zona ? `<span class="pill pill-info">Zona ${esc(a.zona)}</span>` : '—'}</td>
+    <td>${a.zona ? `<span class="pill pill-info">Estructura ${esc(a.zona)}</span>` : '—'}</td>
     <td class="num">${esc(a.mesa||'—')}</td>
     <td class="num" style="color:var(--prm);font-weight:700;">${a.votos_prm??'—'}</td>
     <td class="num">${a.votos_pld??'—'}</td>
@@ -7725,7 +7823,7 @@ function renderZonasVivo() {
     return `
       <div style="background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <span style="font-family:'Sora',sans-serif;font-weight:700;font-size:13px;color:var(--text);">Zona ${z}</span>
+          <span style="font-family:'Sora',sans-serif;font-weight:700;font-size:13px;color:var(--text);">Estructura ${z}</span>
           <span style="font-size:18px;font-weight:800;color:${color};">${pct}%</span>
         </div>
         <div style="background:var(--line);border-radius:4px;height:8px;margin-bottom:8px;">
@@ -7813,7 +7911,7 @@ function renderRecintosTabla() {
 
   tb.innerHTML = segData.reportes.map(rep => `<tr>
     <td class="bold" style="font-size:12px;">${esc(rep.mesa) || '—'}</td>
-    <td><span class="pill pill-info">Zona ${esc(rep.zona)||'?'}</span></td>
+    <td><span class="pill pill-info">Estructura ${esc(rep.zona)||'?'}</span></td>
     <td style="font-size:12px;">${rep.recinto_codigo ? esc(rep.recinto_codigo) + ' — ' + esc((recNombre[rep.recinto_codigo]||'').substring(0,25)) : '—'}</td>
     <td style="font-size:12px;">${esc(rep.dirigente_nombre)||'—'}</td>
     <td class="num" style="color:var(--seguro);font-weight:700;">${fmtNum(rep.votos_reportados||0)}</td>
@@ -7823,7 +7921,7 @@ function renderRecintosTabla() {
 
 // Reporte manual desde el panel
 async function reportarMesa(recintoCod, zona) {
-  const cant = prompt(`Recinto ${recintoCod} · Zona ${zona}\n\n¿Cuántos electores del PRM han votado hasta ahora en este recinto?`);
+  const cant = prompt(`Recinto ${recintoCod} · Estructura ${zona}\n\n¿Cuántos electores del PRM han votado hasta ahora en este recinto?`);
   if (cant === null || isNaN(cant)) return;
   const { error } = await db.from('reportes_mesa').insert({
     recinto_codigo: recintoCod,
@@ -7864,7 +7962,7 @@ async function buscarElectorSeg() {
   res.innerHTML = `
     <div style="background:${yaVoto?'#f0fdf4':'#eff6ff'};border:1.5px solid ${yaVoto?'#86efac':'#bfdbfe'};border-radius:10px;padding:14px;">
       <div style="font-weight:700;font-size:14px;color:var(--text);margin-bottom:4px;">${esc(data.nombre.split(',').slice(0,2).join(',').trim())}</div>
-      <div style="font-size:12px;color:var(--mute);margin-bottom:8px;">Cédula: ${esc(data.cedula)} · Zona ${esc(data.zona||'?')} · Recinto ${esc(data.recinto||'?')}</div>
+      <div style="font-size:12px;color:var(--mute);margin-bottom:8px;">Cédula: ${esc(data.cedula)} · Estructura ${esc(data.zona||'?')} · Recinto ${esc(data.recinto||'?')}</div>
       <div style="font-size:12px;margin-bottom:${yaVoto?'0':'12px'};font-weight:600;color:${data.comprometido?'var(--seguro)':'var(--mute)'};">
         ${data.comprometido?'✓ Comprometido con el PRM':'Sin compromiso registrado'}
       </div>
@@ -7914,7 +8012,7 @@ function renderAlertas() {
     <div style="background:${a.tipo==='sin_reporte'?'#fef3c7':'#fee2e2'};border:1.5px solid ${a.tipo==='sin_reporte'?'#fcd34d':'#fca5a5'};border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
       <div>
         <div style="font-weight:700;font-size:13px;color:var(--text);">
-          ${a.tipo==='sin_reporte'?'⚠️ Sin reporte':'🔴 Baja asistencia'} — ${a.rec.codigo} Zona ${a.rec.zona||'?'}
+          ${a.tipo==='sin_reporte'?'⚠️ Sin reporte':'🔴 Baja asistencia'} — ${a.rec.codigo} Estructura ${a.rec.zona||'?'}
         </div>
         <div style="font-size:12px;color:var(--mute);margin-top:2px;">${(a.rec.nombre||'').substring(0,40)} · ${fmtNum(a.comp)} comprometidos · ${fmtNum(a.votos)} votaron (${esc(a.pct)}%)</div>
       </div>
@@ -8093,7 +8191,7 @@ function renderListaDelegados() {
     <td style="font-family:monospace;font-size:12px;">${esc(d.cedula||'—')}</td>
     <td><span style="background:${esc(ROL_COLOR[d.rol]||'#64748b')}20;color:${esc(ROL_COLOR[d.rol]||'#64748b')};border:1px solid ${esc(ROL_COLOR[d.rol]||'#64748b')}40;border-radius:5px;padding:2px 8px;font-size:11px;font-weight:700;">${esc(ROL_LABEL[d.rol]||d.rol||'—')}</span></td>
     <td style="font-size:12px;">${esc(d.recinto_codigo||'—')} <span style="color:var(--mute);font-size:11px;">${(recintosMap[d.recinto_codigo]?.nombre||'').substring(0,20)}</span></td>
-    <td>${d.zona ? `<span class="pill pill-info">Zona ${esc(d.zona)}</span>` : '—'}</td>
+    <td>${d.zona ? `<span class="pill pill-info">Estructura ${esc(d.zona)}</span>` : '—'}</td>
     <td class="num">${esc(d.mesa||'—')}</td>
     <td style="font-size:12px;">${esc(d.telefono||'—')}</td>
     <td class="num">
@@ -8389,7 +8487,7 @@ function imprimirConstancia(id) {
       <tr><td style="padding:6px 0;color:var(--mute);">Cédula</td><td style="padding:6px 0;">${esc(d.cedula||'—')}</td></tr>
       <tr><td style="padding:6px 0;color:var(--mute);">Posición</td><td style="padding:6px 0;">${esc(ROL_LABEL[d.rol]||d.rol||'—')}</td></tr>
       <tr><td style="padding:6px 0;color:var(--mute);">Recinto</td><td style="padding:6px 0;">${esc(d.recinto_codigo||'')} — ${esc(rec?.nombre||'')}</td></tr>
-      <tr><td style="padding:6px 0;color:var(--mute);">Zona</td><td style="padding:6px 0;">${esc(d.zona||'—')}</td></tr>
+      <tr><td style="padding:6px 0;color:var(--mute);">Estructura</td><td style="padding:6px 0;">${esc(d.zona||'—')}</td></tr>
       <tr><td style="padding:6px 0;color:var(--mute);">Mesa</td><td style="padding:6px 0;">${esc(d.mesa||'—')}</td></tr>
       <tr><td style="padding:10px 0 6px;color:var(--mute);border-top:1px solid var(--line);">Monto a pagar</td><td style="padding:10px 0 6px;font-weight:800;font-size:16px;color:var(--prm);border-top:1px solid var(--line);">${esc(d.moneda||'RD$')} ${d.monto_pago ? fmtNum(d.monto_pago) : '—'}</td></tr>
     </table>
@@ -8606,7 +8704,7 @@ function renderVehiculos() {
     <td style="font-size:12px;">${esc(r.tipo||'—')}</td>
     <td style="font-size:12px;">${esc(r.chofer||'—')}</td>
     <td style="font-size:12px;color:var(--mute);">${esc(r.telefono_chofer||'—')}</td>
-    <td>${r.zona ? '<span class="pill pill-info">Zona '+r.zona+'</span>' : '—'}</td>
+    <td>${r.zona ? '<span class="pill pill-info">Estructura '+r.zona+'</span>' : '—'}</td>
     <td><span class="pill ${esc(EST[r.estado]||'pill-mute')}">${esc(ESTL[r.estado]||r.estado||'—')}</span></td>
     <td><button class="btn-qr" onclick="editarPres('vehiculo','${esc(r.id)}')">Editar</button></td>
   </tr>`).join('');
@@ -8615,11 +8713,11 @@ function renderVehiculos() {
 // ─── Formularios dinámicos ───
 const PRES_FORMS = {
   presupuesto: () => `
-    <div class="mf-group"><label class="mf-label">Descripción *</label><input class="mf-input" id="pf-desc" placeholder="Presupuesto para transporte zona B…"></div>
+    <div class="mf-group"><label class="mf-label">Descripción *</label><input class="mf-input" id="pf-desc" placeholder="Presupuesto para transporte estructura B…"></div>
     <div class="mf-row2">
       <div class="mf-group"><label class="mf-label">Categoría</label>
         <select class="mf-input" id="pf-cat">${CAT_GASTO.map(c=>`<option>${c}</option>`).join('')}</select></div>
-      <div class="mf-group"><label class="mf-label">Actividad relacionada</label><input class="mf-input" id="pf-actividad" placeholder="Caravana Zona B, 15 junio…"></div>
+      <div class="mf-group"><label class="mf-label">Actividad relacionada</label><input class="mf-input" id="pf-actividad" placeholder="Caravana Estructura B, 15 junio…"></div>
     </div>
     <div class="mf-row2">
       <div class="mf-group"><label class="mf-label">Moneda</label>
@@ -8634,7 +8732,7 @@ const PRES_FORMS = {
     <div style="font-size:11px;color:var(--mute);margin-top:-4px;">Cuando este presupuesto se aplique, se convertirá automáticamente en un gasto por el mismo monto.</div>`,
 
   ingreso: () => `
-    <div class="mf-group"><label class="mf-label">Descripción *</label><input class="mf-input" id="pf-desc" placeholder="Aportación de dirigentes zona A…"></div>
+    <div class="mf-group"><label class="mf-label">Descripción *</label><input class="mf-input" id="pf-desc" placeholder="Aportación de dirigentes estructura A…"></div>
     <div class="mf-row2">
       <div class="mf-group"><label class="mf-label">Fuente / Categoría</label>
         <select class="mf-input" id="pf-cat">${CAT_INGRESO.map(c=>`<option>${c}</option>`).join('')}</select></div>
@@ -8648,11 +8746,11 @@ const PRES_FORMS = {
     <div class="mf-group"><label class="mf-label">Notas</label><textarea class="mf-input" id="pf-notas" rows="2" style="resize:vertical;" placeholder="Observaciones…"></textarea></div>`,
 
   gasto: () => `
-    <div class="mf-group"><label class="mf-label">Descripción *</label><input class="mf-input" id="pf-desc" placeholder="Combustible caravana zona B…"></div>
+    <div class="mf-group"><label class="mf-label">Descripción *</label><input class="mf-input" id="pf-desc" placeholder="Combustible caravana estructura B…"></div>
     <div class="mf-row2">
       <div class="mf-group"><label class="mf-label">Categoría</label>
         <select class="mf-input" id="pf-cat">${CAT_GASTO.map(c=>`<option>${c}</option>`).join('')}</select></div>
-      <div class="mf-group"><label class="mf-label">Actividad relacionada</label><input class="mf-input" id="pf-actividad" placeholder="Caravana Zona B, 15 junio…"></div>
+      <div class="mf-group"><label class="mf-label">Actividad relacionada</label><input class="mf-input" id="pf-actividad" placeholder="Caravana Estructura B, 15 junio…"></div>
     </div>
     <div class="mf-row2">
       <div class="mf-group"><label class="mf-label">Moneda</label>
@@ -8676,7 +8774,7 @@ const PRES_FORMS = {
       <div class="mf-group"><label class="mf-label">Teléfono del chofer</label><input class="mf-input" id="pf-tel" placeholder="809-000-0000"></div>
     </div>
     <div class="mf-row2">
-      <div class="mf-group"><label class="mf-label">Zona</label>
+      <div class="mf-group"><label class="mf-label">Estructura</label>
         <select class="mf-input" id="pf-zona"><option value="">General</option>${'ABCDEFGHI'.split('').map(z=>`<option>${z}</option>`).join('')}</select></div>
       <div class="mf-group"><label class="mf-label">Estado</label>
         <select class="mf-input" id="pf-estado"><option value="disponible">Disponible</option><option value="en_uso">En uso</option><option value="en_mantenimiento">Mantenimiento</option><option value="baja">Baja</option></select></div>
@@ -8828,7 +8926,7 @@ let rolesDisponibles = [];
 
 async function loadSolicitudes() {
   const cont = document.getElementById('sol-lista');
-  cont.innerHTML = '<div style="color:var(--mute);font-size:13px;">Cargando solicitudes…</div>';
+  if (!window._rtSilencioso) cont.innerHTML = '<div style="color:var(--mute);font-size:13px;">Cargando solicitudes…</div>';
 
   const inicioMes = new Date(); inicioMes.setDate(1); inicioMes.setHours(0,0,0,0);
 
@@ -8953,7 +9051,7 @@ function renderSolicitudesDirigente() {
           <select class="mf-input" id="sold-rol-${esc(s.id)}" style="font-size:13px;padding:8px 10px;">${ops}</select></div>
         <div><label style="font-size:10px;font-weight:700;color:var(--mute);text-transform:uppercase;display:block;margin-bottom:4px;">Cargo / función</label>
           <input class="mf-input" id="sold-cargo-${esc(s.id)}" placeholder="Ej: Delegado de colegio" style="font-size:13px;padding:8px 10px;"></div>
-        <div><label style="font-size:10px;font-weight:700;color:var(--mute);text-transform:uppercase;display:block;margin-bottom:4px;">Zona (opcional)</label>
+        <div><label style="font-size:10px;font-weight:700;color:var(--mute);text-transform:uppercase;display:block;margin-bottom:4px;">Estructura (opcional)</label>
           <input class="mf-input" id="sold-zona-${esc(s.id)}" placeholder="Ej: E" maxlength="3" style="font-size:13px;padding:8px 10px;"></div>
       </div>
       <div style="display:flex;gap:8px;">
@@ -9086,7 +9184,7 @@ async function cargarMiCampana() {
   document.getElementById('cand-subtitle').textContent = 'Quiénes trabajan contigo y las personas que se han afiliado a ti';
   document.getElementById('cand-nuevo-wrap').style.display = 'none';
   grid.style.display = 'none'; box.style.display = 'block';
-  box.innerHTML = '<div style="color:var(--mute);font-size:13px;">Cargando…</div>';
+  if (!window._rtSilencioso) box.innerHTML = '<div style="color:var(--mute);font-size:13px;">Cargando…</div>';
   const { data, error } = await db.rpc('mi_gente_organizacion');
   if (error) { box.innerHTML = `<div style="color:#dc2626;font-size:13px;">Error: ${esc(error.message)}</div>`; return; }
   miGenteData = data || { apoyadores: [], personas: [] };
@@ -9121,7 +9219,7 @@ function filtrarMiCampana() {
 async function loadCandidatos() {
   const grid = document.getElementById('cand-grid');
   if (currentOrg && currentOrg.tipo === 'candidato') { await cargarMiCampana(); return; }
-  grid.innerHTML = '<div style="color:var(--mute);font-size:13px;">Cargando candidatos…</div>';
+  if (!window._rtSilencioso) grid.innerHTML = '<div style="color:var(--mute);font-size:13px;">Cargando candidatos…</div>';
 
   const { data, error } = await db.from('candidatos').select('*').order('created_at', { ascending: false });
   if (error) {
@@ -9531,7 +9629,7 @@ const AFIL_PAGE_SIZE = 50;
 
 async function loadAfiliados() {
   const tb = document.getElementById('afil-tb');
-  tb.innerHTML = '<tr><td colspan="9" class="loading-row">Cargando afiliados…</td></tr>';
+  if (!window._rtSilencioso) tb.innerHTML = '<tr><td colspan="9" class="loading-row">Cargando afiliados…</td></tr>';
 
   // Fuente 1: padron_prm con afiliado = true
   const { data: delPadron } = await db.from('padron_prm')
@@ -10133,11 +10231,11 @@ async function ogNuevaEstructura() {
     if (!ogMuniLista.includes(n)) ogMuniLista.push(n);
     ogMuni = n; ogPintarMuni(); ogCargarInstancia();
   } else if (ogNivel === 'zonal') {
-    const n = (prompt('Nombre de la nueva zona (por ejemplo: Barrio Médico, Playa Mercado, Zona J):') || '').trim();
+    const n = (prompt('Nombre de la nueva estructura (por ejemplo: Barrio Médico, Playa Mercado, Zona J):') || '').trim();
     if (!n) return;
     if (!ogMuniZ) { toast('err', 'Primero selecciona el municipio.'); return; }
     const { data, error } = await db.from('zonas_organizacion').insert({ organizacion_id: currentOrg.id, nombre: n, orden: (ogZonasCache || []).length + 1, municipio_nombre: ogMuniZ }).select('id,nombre,municipio_nombre').single();
-    if (error) { toast('err', 'No se pudo crear la zona: ' + error.message); return; }
+    if (error) { toast('err', 'No se pudo crear la estructura: ' + error.message); return; }
     ogZonasCache.push(data);
     ogZonaId = data.id; ogPintarZonas(); ogCargarInstancia();
   }
@@ -10206,8 +10304,10 @@ async function ogVincularEnlaceZonaMunicipal() {
 }
 
 async function ogCargarInstancia() {
-  document.getElementById('og-sub').textContent = 'Cargando…';
-  document.getElementById('og-content').innerHTML = '<div style="color:var(--mute);font-size:13px;">Cargando organigrama…</div>';
+  if (!window._rtSilencioso) {
+    document.getElementById('og-sub').textContent = 'Cargando…';
+    document.getElementById('og-content').innerHTML = '<div style="color:var(--mute);font-size:13px;">Cargando organigrama…</div>';
+  }
   await ogEnsureCatalogo(ogNivel);
 
   let q = db.from('organigrama_instancias').select('id,nombre').eq('organizacion_id', currentOrg.id).eq('nivel', ogNivel);
@@ -10700,7 +10800,7 @@ async function cargarOrganigrama() {
         <div style="background:var(--bg);border:2px solid ${color};border-radius:10px;padding:8px 14px;min-width:150px;text-align:center;${!nodo.activo?'opacity:0.5;':''}">
           <div style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;">${esc(nodo.nombre)}</div>
           <div style="font-size:10px;color:${color};font-weight:700;text-transform:uppercase;letter-spacing:.03em;">${rolNombre}</div>
-          ${nodo.zona ? `<div style="font-size:10px;color:var(--mute);">Zona ${esc(nodo.zona)}</div>` : ''}
+          ${nodo.zona ? `<div style="font-size:10px;color:var(--mute);">Estructura ${esc(nodo.zona)}</div>` : ''}
         </div>
         ${nodo.hijos.length ? `
           <div style="width:2px;height:16px;background:var(--line);"></div>
@@ -10724,7 +10824,7 @@ function mostrarVacantes() { switchDirTab('vacantes'); }
 
 async function loadDirigentes() {
   const tb = document.getElementById('dir-tb');
-  tb.innerHTML = '<tr><td colspan="9" class="loading-row">Cargando…</td></tr>';
+  if (!window._rtSilencioso) tb.innerHTML = '<tr><td colspan="9" class="loading-row">Cargando…</td></tr>';
 
   let dirs;
   { const bg = document.getElementById('btn-mi-gente'); if (bg) bg.style.display = miCandidato ? 'inline-flex' : 'none'; }
@@ -11067,7 +11167,7 @@ function renderDirigentes() {
     return `<tr>
       <td><div style="font-weight:700;color:var(--text);">${esc(d.nombre)}</div><div style="font-size:11px;color:var(--mute);">${esc(d.cedula||'')} ${d.telefono?'· '+d.telefono:''}</div></td>
       <td><span style="background:${color}20;color:${color};border:1px solid ${color}40;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;">${NIVEL_LABEL[nivel]||nivel}</span><div style="font-size:11px;color:var(--mute);margin-top:2px;">${esc(d.cargo||'')}</div></td>
-      <td>${d.zona ? '<span class="pill pill-info">Zona '+d.zona+'</span>' : '—'}</td>
+      <td>${d.zona ? '<span class="pill pill-info">Estructura '+d.zona+'</span>' : '—'}</td>
       <td style="font-size:12px;color:var(--mute);">${esc(d.territorio||'—')}</td>
       <td style="font-size:12px;color:var(--mute);">${esc(d.superior_nombre||'—')}</td>
       <td class="num"><a href="#" onclick="verListaDirigente('${esc(d.id)}');return false;" title="Ver lista" style="font-weight:700;color:var(--prm);text-decoration:underline;">${fmtNum(d.stats.total)}</a>${d.meta ? '<div style="font-size:10px;color:'+(pctMeta>=100?'var(--seguro)':'var(--mute)')+';">'+pctMeta+'% meta</div>' : ''}${d._reg ? `<div style="margin-top:4px;"><button class="btn-qr" onclick="verVotantesRegistrador('${esc(d.auth_user_id)}','${esc(d.nombre)}')" title="Personas que registró desde la app">👥 ${d._reg} registrados</button></div>` : ''}</td>
@@ -11089,7 +11189,7 @@ function renderDesempeno() {
     return `<tr>
       <td class="bold">${esc(d.nombre)}</td>
       <td style="font-size:12px;">${esc(NIVEL_LABEL[d.nivel]||d.nivel||'—')}</td>
-      <td>${d.zona ? '<span class="pill pill-info">Zona '+d.zona+'</span>' : '—'}</td>
+      <td>${d.zona ? '<span class="pill pill-info">Estructura '+d.zona+'</span>' : '—'}</td>
       <td class="num" style="font-weight:700;">${fmtNum(d.stats.total)}</td>
       <td class="num" style="color:var(--mute);">${fmtNum(meta)}</td>
       <td class="num"><div style="background:var(--line);border-radius:4px;height:6px;width:80px;display:inline-block;vertical-align:middle;"><div style="background:${pct>=100?'var(--seguro)':pct>=60?'var(--probable)':'var(--dudoso)'};height:6px;border-radius:4px;width:${pct}%;"></div></div><span style="margin-left:6px;font-size:11px;">${pct}%</span></td>
@@ -11118,7 +11218,7 @@ function renderVacantes() {
     const labels = { sin_cobertura: 'Sin cobertura', sin_coordinador: 'Sin coordinador', ok: 'Cubierta' };
     html += `<div style="background:${esc(bgs[status])};border:1.5px solid ${esc(bords[status])};border-radius:10px;padding:12px 14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <span style="font-family:'Sora',sans-serif;font-weight:700;font-size:13px;color:var(--text);">Zona ${z}</span>
+        <span style="font-family:'Sora',sans-serif;font-weight:700;font-size:13px;color:var(--text);">Estructura ${z}</span>
         <span style="font-size:11px;font-weight:600;">${icons[status]} ${esc(labels[status])}</span>
       </div>
       <div style="font-size:11px;color:var(--mute);margin-bottom:8px;">${esc(zonaLabels[z]||'')}</div>
@@ -11136,7 +11236,7 @@ async function cargarRecintosPorZona(recintoSeleccionado) {
   const zona = document.getElementById('nd-zona').value;
   const sel  = document.getElementById('nd-recinto');
   if (!zona) {
-    sel.innerHTML = '<option value="">Primero selecciona una zona</option>';
+    sel.innerHTML = '<option value="">Primero selecciona una estructura</option>';
     return;
   }
   sel.innerHTML = '<option value="">Cargando…</option>';
@@ -11166,7 +11266,7 @@ function abrirModalNuevoDirigente(zonaPreset) {
   document.getElementById('nd-error').style.display = 'none';
   poblarSuperior(null);
   if (zonaPreset) cargarRecintosPorZona();
-  else document.getElementById('nd-recinto').innerHTML = '<option value="">Primero selecciona una zona</option>';
+  else document.getElementById('nd-recinto').innerHTML = '<option value="">Primero selecciona una estructura</option>';
   document.getElementById('modal-dirigente').classList.add('show');
 }
 
@@ -11201,7 +11301,7 @@ function editarDirigente(id) {
   poblarSuperior(id, d.superior_id);
   // Cargar recintos y seleccionar el actual
   if (d.zona) cargarRecintosPorZona(d.recinto || '');
-  else document.getElementById('nd-recinto').innerHTML = '<option value="">Primero selecciona una zona</option>';
+  else document.getElementById('nd-recinto').innerHTML = '<option value="">Primero selecciona una estructura</option>';
   document.getElementById('modal-dirigente').classList.add('show');
 }
 
@@ -11349,7 +11449,7 @@ async function loadRecintos() {
   const uniq = k => [...new Set(recData.map(r => r[k]).filter(v => v != null && v !== ''))].sort((a,b) => String(a).localeCompare(String(b), 'es', {numeric:true}));
   llenar('rec-f-mun', uniq('municipio'));
   llenar('rec-f-circ', uniq('circunscripcion'), v => 'Circunscripción ' + v);
-  llenar('rec-f-zona', uniq('zona'), v => 'Zona ' + v);
+  llenar('rec-f-zona', uniq('zona'), v => 'Estructura ' + v);
   renderRecintosPanel();
 }
 
@@ -11377,7 +11477,7 @@ function renderRecintosPanel() {
         <td class="bold">${esc(r.nombre)}${r.alias ? `<div style="font-weight:400;font-size:11px;color:var(--mute)">También: ${esc(r.alias)}</div>` : ''}</td>
         <td>${r.municipio ? esc(r.municipio) : '—'}${r.distrito && /\(DM\)/.test(r.distrito) ? `<div style="font-size:11px;color:var(--mute)">${esc(r.distrito)}</div>` : ''}</td>
         <td>${r.circunscripcion ? esc(r.circunscripcion) : '—'}</td>
-        <td>${r.zona ? 'Zona ' + esc(r.zona) : '—'}</td>
+        <td>${r.zona ? 'Estructura ' + esc(r.zona) : '—'}</td>
         <td class="num">${r.total_electores ? fmtNum(r.total_electores) : (r._pad ? '<span title="Personas cargadas en el padrón de este recinto. El padrón oficial completo de este municipio aún no está cargado" style="color:var(--mute)">' + fmtNum(r._pad) + ' <small>(parcial)</small></span>' : '<span title="Falta el padrón completo de este municipio" style="color:var(--mute)">Sin padrón</span>')}</td>
         <td class="num">${fmtNum(r._mil)}</td>
         <td class="num">${fmtNum(r.total_colegios)}</td>
