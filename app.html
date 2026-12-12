@@ -1266,7 +1266,9 @@ button { background: none; border: none; cursor: pointer; }
       </div>
       <div class="action-box">
         <div class="action-title">Registrar una persona</div>
-        <div class="action-sub" id="pend-registrar-sub">Súmala directamente a tu organización.</div>
+        <div class="action-sub" id="pend-registrar-sub">Consulta la cédula arriba. Solo se puede registrar a personas que están en el padrón.</div>
+        <div id="pend-reg-resumen" style="display:none;background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:14px;font-weight:700;color:#065f46;"></div>
+        <div id="pend-reg-manual" style="display:none;">
         <div class="field-label" style="color:var(--mute);">Nombre(s)</div>
         <input class="field-input" style="color:var(--ink);background:var(--line-2);border-color:var(--line);" id="pend-reg-nombre" placeholder="Ej. Juana">
         <div class="field-label" style="color:var(--mute);">Apellido(s)</div>
@@ -1275,6 +1277,7 @@ button { background: none; border: none; cursor: pointer; }
         <input class="field-input" style="color:var(--ink);background:var(--line-2);border-color:var(--line);" id="pend-reg-cedula" placeholder="000-0000000-0" inputmode="numeric" maxlength="13" oninput="this.value=fmtCed(this.value)">
         <div class="field-label" style="color:var(--mute);">Teléfono</div>
         <input class="field-input" style="color:var(--ink);background:var(--line-2);border-color:var(--line);" id="pend-reg-telefono" placeholder="809-000-0000">
+        </div>
         <div class="field-label" style="color:var(--mute);margin-top:10px;">¿A quién apoya esta persona?</div>
         <div id="pend-reg-apoyos" style="margin-bottom:4px;"></div>
         <button type="button" class="btn btn-prm btn-block" style="margin-top:12px;" onclick="registrarPersonaPendiente()">Registrar</button>
@@ -1497,7 +1500,7 @@ button { background: none; border: none; cursor: pointer; }
     <section class="view" id="view-votacion" aria-label="Reportar votación">
       <div style="padding:18px 14px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
         <div>
-          <h2 class="section-title" style="font-size:var(--fs-sm);color:var(--ink);padding:0;margin-bottom:2px;">Conteo</h2>
+          <h2 class="section-title" style="font-size:var(--fs-sm);color:var(--ink);padding:0;margin-bottom:2px;">Seguimiento</h2>
           <p style="font-size:12px;color:var(--ink-2);margin-bottom:16px;">Reporta asistencia, verifica votos y sube el acta</p>
         </div>
         <button type="button" onclick="switchView('actas')" style="background:var(--prm-soft);color:var(--prm);border:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;">Subir acta</button>
@@ -1506,8 +1509,9 @@ button { background: none; border: none; cursor: pointer; }
       <!-- Conteo por número de orden (teclado) — solo si tiene colegio asignado -->
       <div id="kp-card" style="display:none;padding:0 14px;margin-bottom:16px;">
         <div style="background:var(--surface);border-radius:14px;padding:16px;">
-          <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:2px;">🔢 Marcar voto por número</div>
-          <div id="kp-colegio" style="font-size:12px;color:var(--ink-2);margin-bottom:10px;"></div>
+          <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:2px;">🔢 Reporte rápido de asistencia</div>
+          <div id="kp-colegio" style="font-size:12px;color:var(--ink-2);margin-bottom:4px;"></div>
+          <div style="font-size:11px;color:var(--ink-2);margin-bottom:10px;">Marca el número de orden: te mostramos los datos del elector para que confirmes que es realmente esa persona.</div>
           <div style="background:#e2e8f0;border-radius:99px;height:6px;margin-bottom:12px;"><div id="kp-bar" style="background:#10b981;height:6px;border-radius:99px;width:0%;transition:width .3s;"></div></div>
           <div id="kp-display" style="background:#0f172a;color:#fff;border-radius:12px;padding:12px 16px;font-size:34px;font-weight:800;text-align:right;letter-spacing:.04em;min-height:62px;margin-bottom:10px;font-variant-numeric:tabular-nums;">&nbsp;</div>
           <div id="kp-result" style="margin-bottom:10px;"></div>
@@ -1530,7 +1534,8 @@ button { background: none; border: none; cursor: pointer; }
         </div>
         <div style="background:var(--surface);border-radius:14px;padding:16px;margin-top:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <div style="font-size:13px;font-weight:700;color:var(--ink);">📋 Ya votaron en tu colegio <span id="kp-lista-n" style="color:#10b981;"></span></div>
+            <div style="font-size:13px;font-weight:700;color:var(--ink);"><span id="kp-lista-titulo">📋 Padrón de tu colegio</span> <span id="kp-lista-n" style="color:#10b981;"></span></div>
+            <button type="button" id="kp-modo-btn" onclick="kpCambiarModo()" style="background:#f1f5f9;border:none;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--ink);">Ver quién votó</button>
             <button type="button" onclick="kpCargarLista()" style="background:#f1f5f9;border:none;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--ink);">↻</button>
           </div>
           <input id="kp-lista-q" oninput="kpPintarLista()" placeholder="Buscar por nombre, cédula o número" style="width:100%;box-sizing:border-box;border:1.5px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;margin-bottom:8px;">
@@ -1682,11 +1687,11 @@ button { background: none; border: none; cursor: pointer; }
       </svg>
       <span class="tab-l">Mi lista</span>
     </button>
-    <button type="button" class="tab" id="tab-votacion" onclick="switchTab('votacion')" aria-label="Conteo">
+    <button type="button" class="tab" id="tab-votacion" onclick="switchTab('votacion')" aria-label="Seguimiento">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>
       </svg>
-      <span class="tab-l">Conteo</span>
+      <span class="tab-l">Seguimiento</span>
     </button>
     <button type="button" class="tab" id="tab-perfil" onclick="switchTab('perfil')" aria-label="Información del usuario">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2337,19 +2342,23 @@ async function consultarPadronPendiente() {
   const resultado = document.getElementById('pend-padron-resultado');
   const cedulaFmt = fmtCed(document.getElementById('pend-cedula').value);
   if (cedulaFmt.replace(/\D/g,'').length !== 11) { resultado.innerHTML = '<p style="color:var(--dudoso);font-size:var(--fs-sm);margin-top:8px;">Escribe una cédula válida de 11 dígitos.</p>'; return; }
-  const { data } = await db.rpc('consultar_padron_colaborador', { p_cedula: cedulaFmt });
+  const { data, error: errCons } = await db.rpc('consultar_padron_colaborador', { p_cedula: cedulaFmt });
+  const resumenEl = document.getElementById('pend-reg-resumen');
+  if (resumenEl) { resumenEl.style.display = 'none'; resumenEl.textContent = ''; }
+  ['pend-reg-nombre','pend-reg-apellido','pend-reg-cedula','pend-reg-telefono'].forEach(i => { const el = document.getElementById(i); if (el) el.value = ''; });
+  if (errCons) { resultado.innerHTML = '<p style="color:var(--dudoso);font-size:var(--fs-sm);margin-top:8px;">No se pudo consultar el padrón: ' + esc(errCons.message || 'error') + '</p>'; return; }
   const r = (data && data[0]) || { estado: 'no_encontrado' };
   const MENSAJES = {
     'ya_en_tu_organizacion': 'Esta persona ya está afiliada a tu organización.',
     'ya_en_otra_organizacion': 'Esta cédula ya está afiliada a otra organización.',
     'disponible': r.nombre ? `${r.nombre} está en el padrón y disponible para registrar.` : 'Disponible para registrar.',
-    'no_encontrado': 'Esta cédula no aparece en el padrón. Puedes registrarla igual con sus datos manuales.'
+    'no_encontrado': 'Esta cédula no aparece en el padrón, así que no se puede registrar.'
   };
   resultado.innerHTML = `<p style="font-size:var(--fs-sm);margin-top:8px;">${esc(MENSAJES[r.estado] || MENSAJES['no_encontrado'])}</p>`;
 
   // Si está en el padrón y disponible: llenar el formulario solo y dejar listo para registrar
   const fcedula = document.getElementById('pend-reg-cedula');
-  fcedula.value = cedulaFmt;
+  if (r.estado === 'disponible' && r.nombre) fcedula.value = cedulaFmt;
   if (r.estado === 'disponible' && r.nombre) {
     // El padrón guarda "APELLIDOS, NOMBRES"
     const partes = r.nombre.split(',');
@@ -2358,6 +2367,7 @@ async function consultarPadronPendiente() {
     document.getElementById('pend-reg-nombre').value = nombre || apellido;
     document.getElementById('pend-reg-apellido').value = nombre ? apellido : '';
     document.getElementById('pend-reg-telefono').value = r.celular || '';
+    if (resumenEl) { resumenEl.textContent = ((nombre + ' ' + apellido).trim() || r.nombre) + ' · ' + cedulaFmt; resumenEl.style.display = 'block'; }
     resultado.innerHTML += `<button type="button" class="btn btn-prm btn-block" style="margin-top:10px;background:#10b981;" onclick="registrarPersonaPendiente()">✓ Registrar a ${esc((nombre + ' ' + apellido).trim())}</button>`;
   }
 }
@@ -2483,7 +2493,7 @@ async function registrarPersonaPendiente() {
   const telefono = document.getElementById('pend-reg-telefono').value.trim();
 
   if (!nombre || !apellido || cedulaFmt.replace(/\D/g,'').length !== 11) {
-    err.textContent = 'Completa nombre, apellido y cédula (11 dígitos).';
+    err.textContent = 'Primero consulta una cédula que esté en el padrón.';
     err.style.display = 'block';
     return;
   }
@@ -3080,8 +3090,13 @@ async function kpCargarColegio() {
 }
 
 let kpListaDatos = [];
+let kpModo = 'padron';
+function kpCambiarModo() { kpModo = kpModo === 'padron' ? 'votaron' : 'padron'; kpCargarLista(); }
 async function kpCargarLista() {
-  const { data, error } = await db.rpc('mis_votos_colegio');
+  const tit = document.getElementById('kp-lista-titulo'), mb = document.getElementById('kp-modo-btn');
+  if (tit) tit.textContent = kpModo === 'padron' ? '📋 Padrón de tu colegio' : '✅ Ya votaron en tu colegio';
+  if (mb) mb.textContent = kpModo === 'padron' ? 'Ver quién votó' : 'Ver padrón';
+  const { data, error } = await db.rpc(kpModo === 'padron' ? 'mi_colegio_padron' : 'mis_votos_colegio');
   if (error) { document.getElementById('kp-lista').innerHTML = '<div style="color:#dc2626;font-size:12px;">Error: ' + esc(error.message) + '</div>'; return; }
   kpListaDatos = data || [];
   kpPintarLista();
@@ -3091,11 +3106,11 @@ function kpPintarLista() {
   const q = (document.getElementById('kp-lista-q').value || '').trim().toLowerCase();
   const rows = kpListaDatos.filter(v => !q || (v.nombre || '').toLowerCase().includes(q) || (v.cedula || '').includes(q) || String(v.numero_orden || '') === q);
   document.getElementById('kp-lista-n').textContent = '(' + kpListaDatos.length + ')';
-  if (!rows.length) { box.innerHTML = '<div style="font-size:12px;color:var(--ink-2);padding:8px 0;">' + (kpListaDatos.length ? 'Sin resultados.' : 'Aún no hay votos marcados en tu colegio.') + '</div>'; return; }
+  if (!rows.length) { box.innerHTML = '<div style="font-size:12px;color:var(--ink-2);padding:8px 0;">' + (kpListaDatos.length ? 'Sin resultados.' : (kpModo === 'padron' ? 'Tu colegio no tiene electores asignados.' : 'Aún no hay votos marcados en tu colegio.')) + '</div>'; return; }
   box.innerHTML = rows.map(v => `<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #e2e8f0;">
       <div style="min-width:44px;text-align:center;background:#dbeafe;color:#0047AB;border-radius:8px;padding:6px 4px;font-size:14px;font-weight:800;">#${esc(v.numero_orden || '?')}</div>
       <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:700;color:var(--ink);">${esc((v.nombre || '').split(',').slice(0, 2).join(',').trim())}${v.comprometido ? ' <span style="color:#10b981;font-size:11px;">✓ PRM</span>' : ''}</div>
-      <div style="font-size:11px;color:var(--ink-2);">${esc(v.cedula)} · ${v.hora ? new Date(v.hora).toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' }) : ''}</div></div></div>`).join('');
+      <div style="font-size:11px;color:var(--ink-2);">${esc(v.cedula)} · ${kpModo === 'padron' ? (v.hora ? '✓ Votó ' : '') : ''}${v.hora ? new Date(v.hora).toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' }) : ''}</div></div></div>`).join('');
 }
 
 function kpPintar() {
@@ -3326,6 +3341,7 @@ let misCompData = [];
 let misVotaron = {};
 let misLlevados = {};
 async function alternarLlevado(cedula) {
+  if (!eleccionActivaApp) { alert('Esta opción se habilita el día de las elecciones.'); return; }
   const ya = !!misLlevados[cedula];
   const { error } = await db.rpc('marcar_llevado_a_votar', { p_dirigente_id: currentDirigente.id, p_cedula: cedula, p_marcar: !ya });
   if (error) { alert('No se pudo guardar: ' + error.message); return; }
@@ -3360,7 +3376,7 @@ function pintarMisComprometidos(data) {
         <span class="ec-arrow" aria-hidden="true">›</span>
       </div>
     </button>
-    <button type="button" onclick="alternarLlevado('${esc(e.cedula)}')" style="width:100%;margin:6px 0 14px;padding:9px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid ${misLlevados[e.cedula] ? '#1d4ed8' : '#cbd5e1'};background:${misLlevados[e.cedula] ? '#dbeafe' : '#fff'};color:${misLlevados[e.cedula] ? '#1d4ed8' : '#334155'};">${misLlevados[e.cedula] ? '🚗 Lo llevé a votar · ' + new Date(misLlevados[e.cedula]).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}) + '' : '🚗 Lo llevé a votar'}</button>
+    <button type="button" ${eleccionActivaApp ? '' : 'disabled title="Se habilita el día de las elecciones"'} onclick="alternarLlevado('${esc(e.cedula)}')" style="${eleccionActivaApp ? '' : 'opacity:.5;'}width:100%;margin:6px 0 14px;padding:9px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid ${misLlevados[e.cedula] ? '#1d4ed8' : '#cbd5e1'};background:${misLlevados[e.cedula] ? '#dbeafe' : '#fff'};color:${misLlevados[e.cedula] ? '#1d4ed8' : '#334155'};">${misLlevados[e.cedula] ? '🚗 Lo llevé a votar · ' + new Date(misLlevados[e.cedula]).toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'}) + '' : '🚗 Lo llevé a votar' + (eleccionActivaApp ? '' : ' · se habilita el día de las elecciones')}</button>
     </div>
   `).join('') + '</div>';
 }

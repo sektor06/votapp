@@ -400,7 +400,8 @@ button { background: none; border: none; cursor: pointer; }
   margin-top: 1px;
 }
 
-.sb-item[data-view="recintos"],.sb-item[data-view="territorial"],.sb-item[data-view="tienda"],.sb-item[data-view="servicios"],#sb-sec-marketplace{display:none !important}
+.org-candidato .sb-item[data-view="organigrama"],.org-candidato #kpi-afil-card,.mf-group:has(#afil-sector-laboral),#afil-institucion-wrap,#afil-f-sector-laboral{display:none !important}
+.sb-item[data-view="territorial"],.sb-item[data-view="tienda"],.sb-item[data-view="servicios"],#sb-sec-marketplace{display:none !important}
 .sb-header.cand{align-items:center;padding:18px 20px}
 .sb-header.cand .sb-mark{width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.25);font-size:16px}
 .sb-header.cand .sb-brand{font-size:14.5px;line-height:1.25}
@@ -1868,6 +1869,10 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
         Estructura electoral
       </button>
+      <button type="button" class="sb-item" data-view="logistica" onclick="navTo('logistica')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Logística y Presupuesto
+      </button>
       <button type="button" class="sb-item" data-view="seguimiento" onclick="navTo('seguimiento')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
         Seguimiento
@@ -1875,12 +1880,6 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
       <button type="button" class="sb-item" data-view="conteo" onclick="navTo('conteo')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
         Cómputo electoral
-      </button>
-
-      <div class="sb-section">Campaña</div>
-      <button type="button" class="sb-item" data-view="logistica" onclick="navTo('logistica')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        Logística y Finanzas
       </button>
 
       <div class="sb-section" id="sb-sec-marketplace">Marketplace</div>
@@ -1945,6 +1944,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <p class="content-sub">Resumen general · <span id="dash-date">—</span></p>
         </div>
         <div class="content-h-r">
+          <select class="mf-input" id="dash-f-zona" onchange="loadDashboard()" style="width:170px;margin-right:8px;display:none;" aria-label="Filtrar por zona"><option value="">Todas las zonas</option></select>
           <button type="button" class="topbar-btn" onclick="loadDashboard()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
             Actualizar
@@ -1959,7 +1959,6 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
             <div class="kpi-l">Electores en padrón</div>
           </div>
           <div class="kpi-v tab-nums" id="kpi-padron">—</div>
-          <div class="kpi-delta">San Pedro de Macorís · 9 estructuras</div>
         </div>
         <div class="kpi" data-tone="good">
           <div class="kpi-head">
@@ -1978,7 +1977,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <div class="kpi-v tab-nums" id="kpi-dir">—</div>
           <div class="kpi-delta" id="kpi-dir-meta">— en campo</div>
         </div>
-        <div class="kpi" data-tone="prm">
+        <div class="kpi" data-tone="prm" id="kpi-afil-card">
           <div class="kpi-head">
             <div class="kpi-l">Afiliados PRM</div>
           </div>
@@ -2482,7 +2481,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <input class="mf-input" id="rec-q" type="search" placeholder="Buscar recinto por nombre o código…" oninput="renderRecintosPanel()" style="flex:1;min-width:220px;max-width:360px;">
           <select class="mf-input" id="rec-f-mun" onchange="renderRecintosPanel()" style="width:200px;"><option value="">Todos los municipios</option></select>
           <select class="mf-input" id="rec-f-circ" onchange="renderRecintosPanel()" style="width:200px;"><option value="">Todas las circunscripciones</option></select>
-          <select class="mf-input" id="rec-f-zona" onchange="renderRecintosPanel()" style="width:180px;"><option value="">Todas las estructuras</option></select>
+          <select class="mf-input" id="rec-f-zona" onchange="renderRecintosPanel()" style="width:180px;"><option value="">Todas las zonas</option></select>
         </div>
       </div>
 
@@ -2550,17 +2549,23 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
       <div class="panel" style="margin-bottom:12px;">
         <div class="panel-b" style="padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
           <div style="display:flex;gap:4px;background:var(--bg);border-radius:10px;padding:4px;">
-            <button type="button" id="og-tab-provincial" onclick="ogCambiarNivel('provincial')" style="padding:7px 16px;border-radius:8px;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;background:var(--prm);color:#fff;">Provincial</button>
-            <button type="button" id="og-tab-municipal" onclick="ogCambiarNivel('municipal')" style="padding:7px 16px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Municipal</button>
-            <button type="button" id="og-tab-zonal" onclick="ogCambiarNivel('zonal')" style="padding:7px 16px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Zonal</button>
+            <button type="button" id="og-tab-provincial" onclick="ogCambiarNivel('provincial')" style="padding:7px 16px;border-radius:8px;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;background:var(--prm);color:#fff;">Provincia</button>
+            <button type="button" id="og-tab-municipal" onclick="ogCambiarNivel('municipal')" style="padding:7px 16px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Municipio</button>
+            <button type="button" id="og-tab-zonal" onclick="ogCambiarNivel('zonal')" style="padding:7px 16px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Zona</button>
+            <button type="button" id="og-tab-recinto" onclick="ogCambiarNivel('recinto')" style="padding:7px 16px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Recinto</button>
           </div>
           <span id="og-prov-label" style="display:none;font-size:13px;font-weight:700;color:var(--text);padding:7px 12px;background:var(--bg);border-radius:8px;"></span>
           <span id="og-flecha1" style="display:none;color:var(--mute);">›</span>
           <select class="mf-input" id="og-select-muni" onchange="ogCambiarMuni()" style="width:230px;display:none;"></select>
           <span id="og-flecha2" style="display:none;color:var(--mute);">›</span>
           <select class="mf-input" id="og-select-zona" onchange="ogCambiarZona()" style="width:200px;display:none;">
-            <option value="">Selecciona estructura…</option>
+            <option value="">Selecciona zona…</option>
           </select>
+          <span id="og-flecha3" style="display:none;color:var(--mute);">›</span>
+          <select class="mf-input" id="og-select-recinto" onchange="ogCambiarRecinto()" style="width:260px;display:none;">
+            <option value="">Selecciona recinto…</option>
+          </select>
+          <button type="button" id="og-btn-eliminar" class="btn-qr" onclick="ogEliminarEstructura()" style="display:none;padding:7px 12px;font-size:12px;background:#fee2e2;color:#dc2626;border-color:#fecaca;">🗑 Eliminar</button>
           <button type="button" id="og-btn-nueva" class="btn-qr" onclick="ogNuevaEstructura()" style="display:none;padding:7px 12px;font-size:12px;">+ Nueva</button>
         </div>
       </div>
@@ -2984,7 +2989,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           </div>
           <div class="mf-group">
             <label class="mf-label">Provincia / Municipio</label>
-            <input class="mf-input" id="cand-provincia" placeholder="San Pedro de Macorís">
+            <select class="mf-input" id="cand-provincia"><option value="">Selecciona provincia…</option><option>Azua</option><option>Bahoruco</option><option>Barahona</option><option>Dajabón</option><option>Distrito Nacional</option><option>Duarte</option><option>El Seibo</option><option>Elías Piña</option><option>Espaillat</option><option>Hato Mayor</option><option>Hermanas Mirabal</option><option>Independencia</option><option>La Altagracia</option><option>La Romana</option><option>La Vega</option><option>María Trinidad Sánchez</option><option>Monseñor Nouel</option><option>Monte Cristi</option><option>Monte Plata</option><option>Pedernales</option><option>Peravia</option><option>Puerto Plata</option><option>Samaná</option><option>San Cristóbal</option><option>San José de Ocoa</option><option>San Juan</option><option>San Pedro de Macorís</option><option>Sánchez Ramírez</option><option>Santiago</option><option>Santiago Rodríguez</option><option>Santo Domingo</option><option>Valverde</option></select>
           </div>
         </div>
         <div class="mf-row2">
@@ -3540,11 +3545,11 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
             <div class="mf-group">
               <label class="mf-label">Estructura asignada *</label>
               <select class="mf-input" id="asig-zona">
-                <option value="A">Estructura A</option><option value="B">Estructura B</option>
-                <option value="C">Estructura C</option><option value="D">Estructura D</option>
-                <option value="E">Estructura E</option><option value="F">Estructura F</option>
-                <option value="G">Estructura G</option><option value="H">Estructura H</option>
-                <option value="I">Estructura I</option>
+                <option value="A">Zona A</option><option value="B">Zona B</option>
+                <option value="C">Zona C</option><option value="D">Zona D</option>
+                <option value="E">Zona E</option><option value="F">Zona F</option>
+                <option value="G">Zona G</option><option value="H">Zona H</option>
+                <option value="I">Zona I</option>
               </select>
             </div>
             <div class="mf-group">
@@ -3822,10 +3827,10 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
         <div class="panel-b" style="padding:10px 16px;">
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
             <input class="mf-input" id="mont-search" placeholder="Buscar por recinto o delegado…" oninput="filtrarMontaje()" style="flex:1;min-width:200px;max-width:280px;">
-            <select class="mf-input" id="mont-f-zona" onchange="filtrarMontaje()" style="width:130px;">
-              <option value="">Toda la estructura</option>
-              <option>A</option><option>B</option><option>C</option><option>D</option>
-              <option>E</option><option>F</option><option>G</option><option>H</option><option>I</option>
+            <select class="mf-input" id="mont-f-zona" onchange="filtrarMontaje()" style="width:150px;">
+              <option value="">Todas las zonas</option>
+              <option value="A">Zona A</option><option value="B">Zona B</option><option value="C">Zona C</option><option value="D">Zona D</option>
+              <option value="E">Zona E</option><option value="F">Zona F</option><option value="G">Zona G</option><option value="H">Zona H</option><option value="I">Zona I</option>
             </select>
             <select class="mf-input" id="mont-f-rol" onchange="filtrarMontaje()" style="width:170px;">
               <option value="">Todos los roles</option>
@@ -4006,6 +4011,12 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
         <div class="modal-title" id="del-modal-title">Agregar miembro del recinto</div>
         <input type="hidden" id="del-edit-id">
 
+        <div class="mf-group">
+          <label class="mf-label">Seleccionar dirigente existente</label>
+          <select class="mf-input" id="del-dirigente" onchange="delElegirDirigente()">
+            <option value="">— Escribir los datos manualmente —</option>
+          </select>
+        </div>
         <div class="mf-row2">
           <div class="mf-group">
             <label class="mf-label">Nombre completo *</label>
@@ -4079,9 +4090,9 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
         </div>
         <div class="mf-row2">
           <div class="mf-group">
-            <label class="mf-label">Estructura</label>
+            <label class="mf-label">Zona</label>
             <select class="mf-input" id="del-zona">
-              <option value="">Selecciona estructura</option>
+              <option value="">Selecciona zona</option>
               <option>A</option><option>B</option><option>C</option><option>D</option>
               <option>E</option><option>F</option><option>G</option><option>H</option><option>I</option>
             </select>
@@ -4224,7 +4235,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
       <!-- KPIs EN VIVO -->
       <div class="kpi-row" style="margin-bottom:16px;">
         <div class="kpi-card"><div class="kpi-n" id="seg-k-votaron" style="color:var(--seguro)">—</div><div class="kpi-l">Han votado (confirmados)</div></div>
-        <div class="kpi-card"><div class="kpi-n" id="seg-k-pct" style="color:var(--prm)">—</div><div class="kpi-l">% participación PRM</div></div>
+        <div class="kpi-card"><div class="kpi-n" id="seg-k-pct" style="color:var(--prm)">—</div><div class="kpi-l">% votos de afiliados</div></div>
         <div class="kpi-card"><div class="kpi-n" id="seg-k-recintos">—</div><div class="kpi-l">Recintos reportando</div></div>
         <div class="kpi-card"><div class="kpi-n" id="seg-k-pendientes" style="color:var(--dudoso)">—</div><div class="kpi-l">Comprometidos sin votar</div></div>
         <div class="kpi-card"><div class="kpi-n" id="seg-k-actas" style="color:var(--probable)">—</div><div class="kpi-l">Actas recibidas</div></div>
@@ -4255,9 +4266,9 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <table class="dt">
             <thead>
               <tr>
-                <th>Mesa</th><th>Estructura</th><th>Recinto</th>
+                <th>Mesa</th><th>Zona</th><th>Recinto</th>
                 <th>Delegado</th>
-                <th class="num">Votos PRM reportados</th>
+                <th class="num">Votantes afiliados</th>
                 <th>Hora</th>
               </tr>
             </thead>
@@ -4791,6 +4802,7 @@ async function showApp() {
 
   aplicarApariencia(org, config);
   await aplicarCabeceraCandidato(org);
+  document.body.classList.toggle('org-candidato', org.tipo === 'candidato');
 
   // 4. Mostrar el panel normalmente
   document.getElementById('app').style.display = 'flex';
@@ -4956,7 +4968,7 @@ async function refrescarVista(forzar) {
     else if (v === 'conteo') await loadConteoFinal();
     else if (v === 'organigrama') {
       if (tablas.has('zonas_organizacion')) { ogZonasCache = null; await ogInit(); }
-      else if (ogNivel === 'provincial' || ogNivel === 'municipal' || (ogNivel === 'zonal' && ogZonaId)) await ogCargarInstancia();
+      else if (ogNivel === 'provincial' || ogNivel === 'municipal' || (ogNivel === 'zonal' && ogZonaId) || (ogNivel === 'recinto' && ogRecintoId)) await ogCargarInstancia();
     }
     else if (v === 'accesos') await loadAccesos();
     _rtUltimoRefresco = Date.now();
@@ -5080,7 +5092,7 @@ async function abrirModalSolCand(id) {
   document.getElementById('sc-id').value = id;
   document.getElementById('sc-info').innerHTML = `<b>${esc(x.nombre)}</b> · ${esc(x.cargo)}<br><span style="font-size:12px;color:var(--mute);">${esc(x.email||'')} ${x.telefono ? '· ' + esc(x.telefono) : ''}</span>`;
   document.getElementById('sc-paquete').innerHTML = '<option value="">Personalizado</option>' + paquetesAcceso.map(p => `<option value="${esc(p.id)}">${esc(p.nombre)} — ${esc(p.descripcion||'')}</option>`).join('');
-  document.getElementById('sc-modulos').innerHTML = MODULOS_PANEL.map(m => `<label style="display:flex;gap:7px;align-items:center;font-size:12px;"><input type="checkbox" class="sc-mod" value="${esc(m.key)}" onchange="document.getElementById('sc-paquete').value=''"> ${esc(m.label)}</label>`).join('');
+  document.getElementById('sc-modulos').innerHTML = modulosDisponibles().map(m => `<label style="display:flex;gap:7px;align-items:center;font-size:12px;"><input type="checkbox" class="sc-mod" value="${esc(m.key)}" onchange="document.getElementById('sc-paquete').value=''"> ${esc(m.label)}</label>`).join('');
   document.getElementById('sc-motivo').value = '';
   document.getElementById('sc-error').style.display = 'none';
   document.getElementById('modal-solcand').classList.add('show');
@@ -5107,13 +5119,17 @@ async function resolverSolCand(accion) {
 let modulosPermitidos = null; // null = acceso completo (administrador)
 const MODULOS_PANEL = [
   { key:'padron', label:'Padrón Electoral' }, { key:'recintos', label:'Recintos' },
-  { key:'territorial', label:'Ubicación de Recintos' }, { key:'organigrama', label:'Organigrama' },
-  { key:'dirigencial', label:'Dirigentes' }, { key:'montaje', label:'Estructura electoral' },
-  { key:'afiliados', label:'Afiliados' }, { key:'candidatos', label:'Candidatos' },
-  { key:'solicitudes', label:'Solicitudes' }, { key:'logistica', label:'Logística y Finanzas' },
+  { key:'organigrama', label:'Organigrama' },
+  { key:'dirigencial', label:'Dirigentes' }, { key:'afiliados', label:'Afiliados' },
+  { key:'candidatos', label:'Candidatos' }, { key:'solicitudes', label:'Solicitudes' },
+  { key:'montaje', label:'Estructura electoral' }, { key:'logistica', label:'Logística y Presupuesto' },
   { key:'seguimiento', label:'Seguimiento' }, { key:'conteo', label:'Cómputo electoral' },
-  { key:'tienda', label:'Tienda' }, { key:'servicios', label:'Servicios' },
 ];
+// Solo los módulos que existen para este tipo de organización (el candidato no usa Organigrama)
+function modulosDisponibles() {
+  const esCand = currentOrg && currentOrg.tipo === 'candidato';
+  return MODULOS_PANEL.filter(m => !(esCand && m.key === 'organigrama'));
+}
 let paquetesAcceso = [];
 let usuariosAcceso = [];
 
@@ -5186,7 +5202,7 @@ async function abrirModalAcceso(id) {
       document.getElementById('acc-persona-vacio').style.display = (error || !lista.length) ? 'block' : 'none';
     });
   }
-  document.getElementById('acc-modulos').innerHTML = MODULOS_PANEL.map(m =>
+  document.getElementById('acc-modulos').innerHTML = modulosDisponibles().map(m =>
     `<label style="display:flex;gap:7px;align-items:center;font-size:12px;"><input type="checkbox" class="acc-mod" value="${esc(m.key)}" ${u?.modulos?.includes(m.key) ? 'checked' : ''} onchange="document.getElementById('acc-paquete').value=''"> ${esc(m.label)}</label>`).join('');
   document.getElementById('acc-error').style.display = 'none';
   document.getElementById('modal-acceso').classList.add('show');
@@ -5374,12 +5390,29 @@ function toggleSidebar(open) {
 }
 
 // ═══ DASHBOARD ═══
+let _dashZonasListas = false;
+async function dashPoblarZonas() {
+  const sel = document.getElementById('dash-f-zona');
+  if (!sel || _dashZonasListas || !currentOrg) return;
+  _dashZonasListas = true;
+  try {
+    const { data } = await db.from('zonas_organizacion').select('nombre').eq('organizacion_id', currentOrg.id).order('nombre');
+    const zs = (data || []).map(z => z.nombre).filter(Boolean);
+    if (!zs.length) return;
+    sel.innerHTML = '<option value="">Todas las zonas</option>' + zs.map(z => `<option value="${esc(z)}">Zona ${esc(z)}</option>`).join('');
+    sel.style.display = '';
+  } catch (e) { _dashZonasListas = false; }
+}
+
 async function loadDashboard() {
+  await dashPoblarZonas();
+  const zf = (document.getElementById('dash-f-zona') || {}).value || '';
+  const fz = q => zf ? q.eq('zona', zf) : q;
   const [padronRes, compRes, dirRes, afilRes] = await Promise.all([
-    db.from('padron_prm').select('*', { count: 'exact', head: true }),
-    db.from('padron_prm').select('*', { count: 'exact', head: true }).eq('comprometido', true),
-    db.from('dirigentes').select('*', { count: 'exact', head: true }).eq('activo', true),
-    db.from('padron_prm').select('*', { count: 'exact', head: true }).eq('afiliacion', 'PRM')
+    fz(db.from('padron_prm').select('*', { count: 'exact', head: true })),
+    fz(db.from('padron_prm').select('*', { count: 'exact', head: true }).eq('comprometido', true)),
+    fz(db.from('dirigentes').select('*', { count: 'exact', head: true }).eq('activo', true)),
+    fz(db.from('padron_prm').select('*', { count: 'exact', head: true }).eq('afiliacion', 'PRM'))
   ]);
 
   const totalPadron = padronRes.count || 0;
@@ -5433,7 +5466,7 @@ async function loadZonas() {
   }
 
   if (!zonasData || zonasData.length === 0) {
-    list.innerHTML = '<div class="empty"><div class="empty-t">Sin datos de estructura</div></div>';
+    list.innerHTML = '<div class="empty"><div class="empty-t">Sin datos de zonas</div></div>';
     return;
   }
 
@@ -5443,7 +5476,7 @@ async function loadZonas() {
       <div class="zona-item">
         <div class="zona-letter">${esc(z.zona)}</div>
         <div class="zona-info">
-          <div class="zona-name">Estructura ${esc(z.zona)}</div>
+          <div class="zona-name">Zona ${esc(z.zona)}</div>
           <div class="zona-meta">${fmtNum(z.comprometidos)} de ${fmtNum(z.total)} electores</div>
         </div>
         <div class="zona-bar"><div class="zona-bar-fill" style="width:${Math.min(pct, 100)}%"></div></div>
@@ -8111,7 +8144,7 @@ function filtrarMontaje() {
 
   montajeFiltrado = montajeData.filter(d => {
     if (q && !d.nombre?.toLowerCase().includes(q) && !d.recinto_codigo?.includes(q) && !(recintosMap[d.recinto_codigo]?.nombre||'').toLowerCase().includes(q)) return false;
-    if (zona && d.zona !== zona) return false;
+    if (zona && (d.zona || (recintosMap[d.recinto_codigo] || {}).zona) !== zona) return false;
     if (rol  && d.rol  !== rol)  return false;
     return true;
   });
@@ -8136,8 +8169,13 @@ function renderRecintos() {
     ...(cobertura !== 'cubierto' ? Object.keys(recintosMap) : [])
   ]);
 
+  const zonaSel = document.getElementById('mont-f-zona').value;
+  const qSel = (document.getElementById('mont-search').value || '').toLowerCase().trim();
   const cards = [...recCodigos].sort().filter(cod => {
     const tieneDels = porRecinto[cod]?.length > 0;
+    const rc = recintosMap[cod];
+    if (zonaSel && String((rc && rc.zona) || '') !== zonaSel) return false;
+    if (qSel && !tieneDels && !(String(cod).toLowerCase().includes(qSel) || String((rc && rc.nombre) || '').toLowerCase().includes(qSel))) return false;
     if (cobertura === 'cubierto' && !tieneDels) return false;
     if (cobertura === 'vacio'    && tieneDels)  return false;
     return true;
@@ -8285,7 +8323,31 @@ async function cargarMesasRecinto(mesaSeleccionada) {
     data.map(c => `<option value="${esc(c.numero)}" ${c.numero===String(mesaSeleccionada)?'selected':''}>Colegio ${esc(c.numero)} · ${fmtNum(c.cantidad_electores||0)} electores${ocupadas.has(c.numero) ? ' — ya tiene miembro asignado' : ''}</option>`).join('');
 }
 
+let _delDirigentes = null;
+async function delCargarDirigentes() {
+  const sel = document.getElementById('del-dirigente');
+  if (!sel) return;
+  if (_delDirigentes === null) {
+    try {
+      const { data } = await db.from('dirigentes').select('id,nombre,cedula,telefono,cargo,zona').eq('activo', true).order('nombre').limit(2000);
+      _delDirigentes = data || [];
+    } catch (e) { _delDirigentes = []; }
+  }
+  sel.innerHTML = '<option value="">— Escribir los datos manualmente —</option>' +
+    _delDirigentes.map(d => `<option value="${esc(d.id)}">${esc(d.nombre || '—')}${d.cargo ? ' · ' + esc(d.cargo) : ''}${d.cedula ? ' · ' + esc(d.cedula) : ''}</option>`).join('');
+}
+function delElegirDirigente() {
+  const id = document.getElementById('del-dirigente').value;
+  const d = (_delDirigentes || []).find(x => x.id === id);
+  if (!d) return;
+  document.getElementById('del-nombre').value = d.nombre || '';
+  document.getElementById('del-cedula').value = d.cedula || '';
+  document.getElementById('del-telefono').value = d.telefono || '';
+  if (d.zona && !document.getElementById('del-zona').value) document.getElementById('del-zona').value = d.zona;
+}
+
 function abrirModalDelegado(reciCodigo) {
+  delCargarDirigentes(); const _dd = document.getElementById('del-dirigente'); if (_dd) _dd.value = '';
   ['del-nombre','del-cedula','del-telefono','del-correo','del-notas','del-monto'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('del-mesa').innerHTML = '<option value="">Selecciona un recinto primero</option>';
   document.getElementById('del-rol').value    = '';
@@ -8542,7 +8604,37 @@ function switchPresTab(tab) {
   });
 }
 
+let presResponsables = [];
+function presCategorias() {
+  const extra = new Set();
+  [...(presData.gastos||[]), ...(presData.presupuestos||[])].forEach(r => { if (r.categoria && !CAT_GASTO.includes(r.categoria)) extra.add(r.categoria); });
+  return [...CAT_GASTO.filter(c => c !== 'Otro'), ...extra, 'Otro'];
+}
+function presOpcionesCat(valor) {
+  const l = presCategorias(); if (valor && !l.includes(valor)) l.splice(l.length - 1, 0, valor);
+  return l.map(c => `<option>${esc(c)}</option>`).join('') + '<option value="__nueva__">➕ Agregar categoría…</option>';
+}
+function presCatCambio(sel) {
+  if (sel.value !== '__nueva__') return;
+  const n = (prompt('Nombre de la nueva categoría:') || '').trim();
+  if (!n) { sel.selectedIndex = 0; return; }
+  const o = document.createElement('option'); o.textContent = n;
+  sel.insertBefore(o, sel.options[sel.options.length - 1]); sel.value = n;
+}
+function presOpcionesResp(valor) {
+  const l = [...presResponsables]; if (valor && !l.includes(valor)) l.unshift(valor);
+  return '<option value="">— Sin asignar —</option>' + l.map(n => `<option>${esc(n)}</option>`).join('');
+}
+function presSetSel(id, val) {
+  const el = document.getElementById(id); if (!el) return;
+  if (val && ![...el.options].some(o => o.value === val)) { const o = document.createElement('option'); o.textContent = val; el.insertBefore(o, el.options[el.options.length - (id === 'pf-cat' ? 1 : 0)] || null); }
+  el.value = val || '';
+}
 async function loadLogistica() {
+  try {
+    const { data: dr } = await db.from('dirigentes').select('nombre').eq('activo', true).order('nombre');
+    presResponsables = [...new Set((dr || []).map(d => d.nombre).filter(Boolean))];
+  } catch (e) {}
   const [{ data: ing }, { data: gas }, { data: veh }, { data: pre }] = await Promise.all([
     db.from('ingresos').select('*').order('fecha', {ascending:false}),
     db.from('gastos').select('*').order('fecha', {ascending:false}),
@@ -8716,7 +8808,7 @@ const PRES_FORMS = {
     <div class="mf-group"><label class="mf-label">Descripción *</label><input class="mf-input" id="pf-desc" placeholder="Presupuesto para transporte estructura B…"></div>
     <div class="mf-row2">
       <div class="mf-group"><label class="mf-label">Categoría</label>
-        <select class="mf-input" id="pf-cat">${CAT_GASTO.map(c=>`<option>${c}</option>`).join('')}</select></div>
+        <select class="mf-input" id="pf-cat" onchange="presCatCambio(this)">${presOpcionesCat()}</select></div>
       <div class="mf-group"><label class="mf-label">Actividad relacionada</label><input class="mf-input" id="pf-actividad" placeholder="Caravana Estructura B, 15 junio…"></div>
     </div>
     <div class="mf-row2">
@@ -8726,7 +8818,7 @@ const PRES_FORMS = {
     </div>
     <div class="mf-row2">
       <div class="mf-group"><label class="mf-label">Fecha</label><input class="mf-input" id="pf-fecha" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
-      <div class="mf-group"><label class="mf-label">Responsable</label><input class="mf-input" id="pf-resp" placeholder="Nombre del responsable"></div>
+      <div class="mf-group"><label class="mf-label">Responsable</label><select class="mf-input" id="pf-resp">${presOpcionesResp()}</select></div>
     </div>
     <div class="mf-group"><label class="mf-label">Notas</label><textarea class="mf-input" id="pf-notas" rows="2" style="resize:vertical;" placeholder="Observaciones…"></textarea></div>
     <div style="font-size:11px;color:var(--mute);margin-top:-4px;">Cuando este presupuesto se aplique, se convertirá automáticamente en un gasto por el mismo monto.</div>`,
@@ -8749,7 +8841,7 @@ const PRES_FORMS = {
     <div class="mf-group"><label class="mf-label">Descripción *</label><input class="mf-input" id="pf-desc" placeholder="Combustible caravana estructura B…"></div>
     <div class="mf-row2">
       <div class="mf-group"><label class="mf-label">Categoría</label>
-        <select class="mf-input" id="pf-cat">${CAT_GASTO.map(c=>`<option>${c}</option>`).join('')}</select></div>
+        <select class="mf-input" id="pf-cat" onchange="presCatCambio(this)">${presOpcionesCat()}</select></div>
       <div class="mf-group"><label class="mf-label">Actividad relacionada</label><input class="mf-input" id="pf-actividad" placeholder="Caravana Estructura B, 15 junio…"></div>
     </div>
     <div class="mf-row2">
@@ -8759,7 +8851,7 @@ const PRES_FORMS = {
     </div>
     <div class="mf-row2">
       <div class="mf-group"><label class="mf-label">Fecha</label><input class="mf-input" id="pf-fecha" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
-      <div class="mf-group"><label class="mf-label">Responsable</label><input class="mf-input" id="pf-resp" placeholder="Nombre del responsable"></div>
+      <div class="mf-group"><label class="mf-label">Responsable</label><select class="mf-input" id="pf-resp">${presOpcionesResp()}</select></div>
     </div>
     <div class="mf-group"><label class="mf-label">Notas</label><textarea class="mf-input" id="pf-notas" rows="2" style="resize:vertical;" placeholder="Observaciones…"></textarea></div>`,
 
@@ -8804,12 +8896,12 @@ function editarPres(tipo, id) {
   setTimeout(() => {
     if(document.getElementById('pf-desc'))   document.getElementById('pf-desc').value   = rec.descripcion||'';
     if(document.getElementById('pf-nombre')) document.getElementById('pf-nombre').value = rec.nombre||'';
-    if(document.getElementById('pf-cat'))    document.getElementById('pf-cat').value    = rec.categoria||rec.fuente||'';
+    if(document.getElementById('pf-cat'))    presSetSel('pf-cat', rec.categoria||rec.fuente||'');
     if(document.getElementById('pf-monto'))  document.getElementById('pf-monto').value  = rec.monto||rec.presupuesto_estimado||'';
     if(document.getElementById('pf-moneda')) document.getElementById('pf-moneda').value = rec.moneda||'RD$';
     if(document.getElementById('pf-fecha'))  document.getElementById('pf-fecha').value  = rec.fecha||'';
     if(document.getElementById('pf-notas'))  document.getElementById('pf-notas').value  = rec.notas||rec.descripcion||'';
-    if(document.getElementById('pf-resp'))   document.getElementById('pf-resp').value   = rec.responsable||'';
+    if(document.getElementById('pf-resp'))   presSetSel('pf-resp', rec.responsable||'');
     if(document.getElementById('pf-zona'))   document.getElementById('pf-zona').value   = rec.zona||'';
     if(document.getElementById('pf-tipo'))   document.getElementById('pf-tipo').value   = rec.tipo||'';
     if(document.getElementById('pf-estado')) document.getElementById('pf-estado').value = rec.estado||'';
@@ -9197,7 +9289,7 @@ function renderMiCampana() {
   const kpi = (n, t) => `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;flex:1;min-width:150px;"><div style="font-size:26px;font-weight:800;color:var(--prm);">${n}</div><div style="font-size:12px;color:var(--mute);margin-top:2px;">${t}</div></div>`;
   box.innerHTML = `
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
-      ${kpi(ap.length, 'Trabajan para ti')}${kpi(pe.length, 'Personas afiliadas a ti')}${kpi(votaron, 'Ya votaron')}
+      ${kpi(ap.length, 'Trabajan para ti')}${kpi(pe.length, 'Personas afiliadas a ti')}
     </div>
     <div class="panel" style="margin-bottom:18px;"><div class="panel-h"><div class="panel-t">Quienes trabajan para ti (${ap.length})</div></div>
       <div class="panel-b" style="padding:0;overflow:auto;"><table class="dt"><thead><tr><th>Nombre</th><th>Cédula</th><th>Cargo</th><th>Personas que ha registrado</th><th>Desde</th></tr></thead><tbody>
@@ -9750,7 +9842,7 @@ function renderAfiliados() {
       <td style="font-family:monospace;font-size:12px;">${esc(a.cedula)}</td>
       <td><span class="pill ${tipoBadge[a.tipo] || 'pill-mute'}">${esc(tipoLabel[a.tipo] || a.tipo)}</span></td>
       <td>${esc(a.zona)}</td>
-      <td>${a.sector_laboral ? `<span class="pill ${sectorLabBadge[a.sector_laboral]}">${esc(sectorLabLabel[a.sector_laboral])}</span>${a.institucion ? `<div style="font-size:10px;color:var(--mute);margin-top:2px;">${esc(a.institucion)}</div>` : ''}` : '<span style="font-size:11px;color:var(--mute)">—</span>'}</td>
+      <td>${esc(a.sector && a.sector !== '—' ? a.sector : '—')}</td>
       <td>${esc(a.telefono)}</td>
       <td><span class="pill ${a.fuente === 'padron' ? 'pill-info' : 'pill-good'}">${a.fuente === 'padron' ? 'Padrón' : 'Directo'}</span></td>
       <td style="font-size:11px;color:var(--mute)">${esc(a.fecha)}</td>
@@ -10156,6 +10248,8 @@ let ogMuni = '';
 let ogMuniLista = null;
 const ogZonaLabel = n => (String(n).length <= 2 ? 'Zona ' : '') + n;
 let ogZonaId = '';
+let ogRecintoId = '';
+const ogConZona = n => n === 'zonal' || n === 'recinto';
 let ogInstanciaId = null;
 let ogCargos = [];
 let ogAsignaciones = [];
@@ -10194,7 +10288,7 @@ async function ogInit() {
 
 function ogPintarMuni() {
   const sel = document.getElementById('og-select-muni');
-  const zonal = ogNivel === 'zonal';
+  const zonal = ogConZona(ogNivel);
   const actual = zonal ? ogMuniZ : ogMuni;
   sel.innerHTML = (zonal ? '<option value="">Selecciona municipio…</option>' : '') +
     (ogMuniLista || []).map(m => `<option value="${esc(m)}" ${m === actual ? 'selected' : ''}>${esc(m)}</option>`).join('');
@@ -10205,6 +10299,51 @@ function ogPintarZonas() {
   sel.innerHTML = '<option value="">Selecciona zona…</option>' +
     lista.map(z => `<option value="${esc(z.id)}" ${z.id === ogZonaId ? 'selected' : ''}>${esc(ogZonaLabel(z.nombre))}</option>`).join('');
 }
+let ogRecintosCache = {};
+async function ogPintarRecintos() {
+  const sel = document.getElementById('og-select-recinto');
+  if (!sel) return;
+  if (!ogZonaId) { sel.innerHTML = '<option value="">Selecciona recinto…</option>'; return; }
+  if (!ogRecintosCache[ogZonaId]) {
+    const { data } = await db.from('recinto_zona_organizacion').select('recinto_id,recintos_prm(id,nombre)').eq('organizacion_id', currentOrg.id).eq('zona_id', ogZonaId);
+    ogRecintosCache[ogZonaId] = (data || []).map(r => r.recintos_prm).filter(Boolean).sort((a, b) => String(a.nombre).localeCompare(b.nombre));
+  }
+  sel.innerHTML = '<option value="">Selecciona recinto…</option>' +
+    ogRecintosCache[ogZonaId].map(r => `<option value="${esc(r.id)}" ${r.id === ogRecintoId ? 'selected' : ''}>${esc(r.nombre)}</option>`).join('');
+}
+function ogMostrarRecinto() {
+  const rec = ogNivel === 'recinto' && ogZonaId;
+  document.getElementById('og-select-recinto').style.display = rec ? 'block' : 'none';
+  document.getElementById('og-flecha3').style.display = rec ? 'inline' : 'none';
+  const b = document.getElementById('og-btn-eliminar');
+  if (b) b.style.display = (ogNivel === 'provincial' || ogNivel === 'recinto') ? 'none' : 'inline-block';
+}
+function ogCambiarRecinto() {
+  ogRecintoId = document.getElementById('og-select-recinto').value;
+  if (ogRecintoId) ogCargarInstancia(); else ogVaciarVista('Selecciona un recinto para continuar.');
+}
+async function ogEliminarEstructura() {
+  if (ogNivel === 'municipal') {
+    if (!ogMuni) return;
+    if (!confirm('¿Eliminar el comité municipal de "' + ogMuni + '" con sus cargos asignados?\nEsta acción no se puede deshacer.')) return;
+    const { error } = await db.from('organigrama_instancias').delete().eq('organizacion_id', currentOrg.id).eq('nivel', 'municipal').eq('territorio', ogMuni);
+    if (error) { toast('err', 'No se pudo eliminar: ' + error.message); return; }
+    ogMuniLista = (ogMuniLista || []).filter(m => m !== ogMuni);
+    ogMuni = ogMuniLista[0] || ''; ogPintarMuni();
+    toast('ok', 'Municipio eliminado del organigrama.');
+    if (ogMuni) ogCargarInstancia(); else ogVaciarVista('No quedan municipios. Crea uno nuevo.');
+  } else if (ogNivel === 'zonal') {
+    if (!ogZonaId) { toast('err', 'Primero selecciona la zona.'); return; }
+    const nom = document.getElementById('og-select-zona').selectedOptions[0]?.textContent || 'la zona';
+    if (!confirm('¿Eliminar ' + nom + '?\nSe borra su comité y se liberan sus recintos. Esta acción no se puede deshacer.')) return;
+    const { error } = await db.from('zonas_organizacion').delete().eq('id', ogZonaId).eq('organizacion_id', currentOrg.id);
+    if (error) { toast('err', 'No se pudo eliminar: ' + error.message); return; }
+    ogZonasCache = (ogZonasCache || []).filter(z => z.id !== ogZonaId);
+    delete ogRecintosCache[ogZonaId]; ogZonaId = ''; ogPintarZonas();
+    toast('ok', 'Zona eliminada.');
+    ogVaciarVista('Selecciona una zona para continuar.');
+  }
+}
 function ogVaciarVista(msg) {
   document.getElementById('og-sub').textContent = msg;
   document.getElementById('og-content').innerHTML = '';
@@ -10214,11 +10353,12 @@ function ogVaciarVista(msg) {
 }
 function ogCambiarMuni() {
   const v = document.getElementById('og-select-muni').value;
-  if (ogNivel === 'zonal') {
-    ogMuniZ = v; ogZonaId = '';
-    ogPintarZonas();
+  if (ogConZona(ogNivel)) {
+    ogMuniZ = v; ogZonaId = ''; ogRecintoId = '';
+    ogPintarZonas(); ogPintarRecintos();
     document.getElementById('og-select-zona').style.display = v ? 'block' : 'none';
     document.getElementById('og-flecha2').style.display = v ? 'inline' : 'none';
+    ogMostrarRecinto();
     ogVaciarVista(v ? 'Selecciona una zona para continuar.' : 'Selecciona un municipio para continuar.');
     return;
   }
@@ -10230,8 +10370,9 @@ async function ogNuevaEstructura() {
     if (!n) return;
     if (!ogMuniLista.includes(n)) ogMuniLista.push(n);
     ogMuni = n; ogPintarMuni(); ogCargarInstancia();
-  } else if (ogNivel === 'zonal') {
-    const n = (prompt('Nombre de la nueva estructura (por ejemplo: Barrio Médico, Playa Mercado, Zona J):') || '').trim();
+  } else if (ogConZona(ogNivel)) {
+    if (ogNivel === 'recinto') { toast('err', 'Los recintos se toman de la lista de recintos de la zona. Crea o asigna recintos en el módulo Recintos.'); return; }
+    const n = (prompt('Nombre de la nueva zona (por ejemplo: Barrio Médico, Playa Mercado, Zona J):') || '').trim();
     if (!n) return;
     if (!ogMuniZ) { toast('err', 'Primero selecciona el municipio.'); return; }
     const { data, error } = await db.from('zonas_organizacion').insert({ organizacion_id: currentOrg.id, nombre: n, orden: (ogZonasCache || []).length + 1, municipio_nombre: ogMuniZ }).select('id,nombre,municipio_nombre').single();
@@ -10248,15 +10389,19 @@ function ogCambiarNivel(nivel) {
   btnM.style.color = nivel === 'municipal' ? '#fff' : 'var(--mute)';
   btnZ.style.background = nivel === 'zonal' ? 'var(--prm)' : 'transparent';
   btnZ.style.color = nivel === 'zonal' ? '#fff' : 'var(--mute)';
+  const btnR = document.getElementById('og-tab-recinto');
+  btnR.style.background = nivel === 'recinto' ? 'var(--prm)' : 'transparent';
+  btnR.style.color = nivel === 'recinto' ? '#fff' : 'var(--mute)';
   const btnP = document.getElementById('og-tab-provincial');
   btnP.style.background = nivel === 'provincial' ? 'var(--prm)' : 'transparent';
   btnP.style.color = nivel === 'provincial' ? '#fff' : 'var(--mute)';
-  const zonal = nivel === 'zonal';
+  const zonal = ogConZona(nivel);
   document.getElementById('og-select-muni').style.display = nivel === 'provincial' ? 'none' : 'block';
   document.getElementById('og-flecha1').style.display = nivel === 'provincial' ? 'none' : 'inline';
   document.getElementById('og-select-zona').style.display = zonal && ogMuniZ ? 'block' : 'none';
   document.getElementById('og-flecha2').style.display = zonal && ogMuniZ ? 'inline' : 'none';
-  document.getElementById('og-btn-nueva').style.display = nivel === 'provincial' ? 'none' : 'inline-block';
+  document.getElementById('og-btn-nueva').style.display = (nivel === 'provincial' || nivel === 'recinto') ? 'none' : 'inline-block';
+  ogMostrarRecinto();
   const lblProv = document.getElementById('og-prov-label');
   lblProv.textContent = 'Provincia: ' + (currentOrg.provincia || currentOrg.nombre || '');
   lblProv.style.display = 'inline-block';
@@ -10264,8 +10409,11 @@ function ogCambiarNivel(nivel) {
   if (zonal) ogPintarZonas();
 
   if (nivel === 'municipal' || nivel === 'provincial') {
-    ogZonaId = '';
+    ogZonaId = ''; ogRecintoId = '';
     ogCargarInstancia();
+  } else if (nivel === 'recinto') {
+    ogPintarRecintos();
+    if (ogRecintoId && ogZonaId) ogCargarInstancia(); else ogVaciarVista(ogZonaId ? 'Selecciona un recinto para continuar.' : (ogMuniZ ? 'Selecciona una zona para continuar.' : 'Selecciona un municipio para continuar.'));
   } else if (ogZonaId && ogMuniZ) {
     ogCargarInstancia();
   } else {
@@ -10274,13 +10422,15 @@ function ogCambiarNivel(nivel) {
 }
 
 function ogCambiarZona() {
-  ogZonaId = document.getElementById('og-select-zona').value;
+  ogZonaId = document.getElementById('og-select-zona').value; ogRecintoId = '';
+  if (ogNivel === 'recinto') { ogPintarRecintos(); ogMostrarRecinto(); ogVaciarVista(ogZonaId ? 'Selecciona un recinto para continuar.' : 'Selecciona una zona para continuar.'); return; }
   if (ogZonaId) ogCargarInstancia();
 }
 
 async function ogEnsureCatalogo(nivel) {
   const { data: propios } = await db.from('cargos_catalogo').select('id').eq('organizacion_id', currentOrg.id).eq('nivel', nivel).limit(1);
   if (propios && propios.length) return;
+  return; // las estructuras empiezan vacías: los cargos se crean desde cero con "Nuevo cargo"
   if (nivel === 'zonal') await ogEnsureCatalogo('municipal'); // el enlace necesita que el municipal ya exista
 
   const { data: plantilla } = await db.from('cargos_catalogo')
@@ -10311,7 +10461,7 @@ async function ogCargarInstancia() {
   await ogEnsureCatalogo(ogNivel);
 
   let q = db.from('organigrama_instancias').select('id,nombre').eq('organizacion_id', currentOrg.id).eq('nivel', ogNivel);
-  q = ogNivel === 'zonal' ? q.eq('zona_id', ogZonaId) : (ogNivel === 'municipal' ? q.is('zona_id', null).eq('territorio', ogMuni) : q.is('zona_id', null));
+  q = ogNivel === 'recinto' ? q.eq('recinto_id', ogRecintoId) : ogNivel === 'zonal' ? q.eq('zona_id', ogZonaId) : (ogNivel === 'municipal' ? q.is('zona_id', null).eq('territorio', ogMuni) : q.is('zona_id', null));
   let { data: inst } = await q.maybeSingle();
 
   if (!inst) {
@@ -10320,9 +10470,11 @@ async function ogCargarInstancia() {
       ? `Comité Municipal ${ogMuni || currentOrg.nombre || ''}`.trim()
       : ogNivel === 'provincial'
         ? `Comité Provincial ${currentOrg.nombre || ''}`.trim()
-        : `Comité ${nombreZona}`;
+        : ogNivel === 'recinto'
+          ? `Comité ${document.getElementById('og-select-recinto').selectedOptions[0]?.textContent || 'Recinto'}`
+          : `Comité ${nombreZona}`;
     const { data: nueva, error } = await db.from('organigrama_instancias')
-      .insert({ organizacion_id: currentOrg.id, nivel: ogNivel, zona_id: ogNivel === 'zonal' ? ogZonaId : null, territorio: ogNivel === 'municipal' ? ogMuni : null, nombre: nombreInst })
+      .insert({ organizacion_id: currentOrg.id, nivel: ogNivel, zona_id: ogNivel === 'zonal' ? ogZonaId : null, recinto_id: ogNivel === 'recinto' ? ogRecintoId : null, territorio: ogNivel === 'municipal' ? ogMuni : null, nombre: nombreInst })
       .select('id,nombre').single();
     if (error) { toast('err', 'No se pudo crear la instancia: ' + error.message); return; }
     inst = nueva;
@@ -10396,8 +10548,8 @@ async function ogAgregarComoDirigente(personaId, cargoNombre) {
   const { data: nuevoDir, error } = await db.from('dirigentes').insert({
     nombre: persona.nombre, cedula: persona.cedula || '', telefono: persona.telefono || '',
     foto_url: persona.foto_url, cargo: cargoNombre || '', nivel: 'dirigente',
-    nivel_estructura: ogNivel === 'zonal' ? 'sectorial' : 'municipal',
-    zona: ogNivel === 'zonal' ? (document.getElementById('og-select-zona').selectedOptions[0]?.textContent || '').replace('Zona ', '') : null,
+    nivel_estructura: ogConZona(ogNivel) ? 'sectorial' : 'municipal',
+    zona: ogConZona(ogNivel) ? (document.getElementById('og-select-zona').selectedOptions[0]?.textContent || '').replace('Zona ', '') : null,
     activo: true, organizacion_id: currentOrg.id
   }).select('id').single();
   if (error) { toast('err', 'No se pudo registrar: ' + error.message); return; }
@@ -10423,8 +10575,8 @@ async function ogAgregarTodosComoDirigentes() {
       const { data: nuevoDir, error } = await db.from('dirigentes').insert({
         nombre: persona.nombre, cedula: persona.cedula || '', telefono: persona.telefono || '',
         foto_url: persona.foto_url, cargo: cargoNombre || '', nivel: 'dirigente',
-        nivel_estructura: ogNivel === 'zonal' ? 'sectorial' : 'municipal',
-        zona: ogNivel === 'zonal' ? (document.getElementById('og-select-zona').selectedOptions[0]?.textContent || '').replace('Zona ', '') : null,
+        nivel_estructura: ogConZona(ogNivel) ? 'sectorial' : 'municipal',
+        zona: ogConZona(ogNivel) ? (document.getElementById('og-select-zona').selectedOptions[0]?.textContent || '').replace('Zona ', '') : null,
         activo: true, organizacion_id: currentOrg.id
       }).select('id').single();
       if (error || !nuevoDir) { fail++; continue; }
@@ -11449,7 +11601,7 @@ async function loadRecintos() {
   const uniq = k => [...new Set(recData.map(r => r[k]).filter(v => v != null && v !== ''))].sort((a,b) => String(a).localeCompare(String(b), 'es', {numeric:true}));
   llenar('rec-f-mun', uniq('municipio'));
   llenar('rec-f-circ', uniq('circunscripcion'), v => 'Circunscripción ' + v);
-  llenar('rec-f-zona', uniq('zona'), v => 'Estructura ' + v);
+  llenar('rec-f-zona', uniq('zona'), v => 'Zona ' + v);
   renderRecintosPanel();
 }
 

@@ -149,16 +149,25 @@
         <div class="card-title">Contanos de tu organización</div>
         <div class="card-sub">Esta información se revisa antes de activarse — no se crea de inmediato.</div>
         <div class="form-grid">
-          <div class="f-group span2"><label class="f-label">Nombre de la organización *</label><input class="f-input" id="f-nombre" placeholder="Ej. Partido de la Liberación Dominicana"></div>
+          <div class="f-group span2"><label class="f-label" id="lbl-nombre">Nombre de la organización *</label><input class="f-input" id="f-nombre" placeholder="Ej. Partido de la Liberación Dominicana"></div>
           <div class="f-group span2">
             <label class="f-label">Tipo *</label>
             <div class="cat-choice">
               <div class="cat-btn" data-tipo="partido" onclick="elegirTipo('partido')">Partido</div>
               <div class="cat-btn" data-tipo="movimiento" onclick="elegirTipo('movimiento')">Movimiento</div>
-              <div class="cat-btn" data-tipo="candidato" onclick="elegirTipo('candidato')">Candidato independiente</div>
+              <div class="cat-btn" data-tipo="candidato" onclick="elegirTipo('candidato')">Candidato</div>
             </div>
           </div>
-          <div class="f-group"><label class="f-label">Provincia</label><input class="f-input" id="f-provincia" placeholder="San Pedro de Macorís"></div>
+          <div class="f-group span2" id="g-puesto" style="display:none"><label class="f-label">Cargo al que aspira *</label>
+            <select class="f-input" id="f-puesto"><option value="">Elige el cargo…</option><option>Presidente</option><option>Vicepresidente</option><option>Senador</option><option>Diputado</option><option>Alcalde</option><option>Vicealcalde</option><option>Regidor</option><option>Director de distrito municipal</option><option>Vocal de distrito municipal</option></select>
+          </div>
+          <div class="f-group span2" id="g-foto" style="display:none"><label class="f-label">Tu foto * <span style="font-weight:400;color:#6b7280">(se verá en tu panel y en el directorio)</span></label>
+            <div style="display:flex;align-items:center;gap:14px;">
+              <img id="foto-prev" alt="" style="width:76px;height:76px;border-radius:50%;object-fit:cover;background:#e5e7eb;display:none;">
+              <input type="file" id="f-foto" accept="image/jpeg,image/png,image/webp" onchange="prepararFoto(this)" style="font-size:13px;">
+            </div>
+          </div>
+          <div class="f-group"><label class="f-label">Provincia</label><select class="f-input" id="f-provincia"><option value="">Selecciona provincia…</option><option>Azua</option><option>Bahoruco</option><option>Barahona</option><option>Dajabón</option><option>Distrito Nacional</option><option>Duarte</option><option>El Seibo</option><option>Elías Piña</option><option>Espaillat</option><option>Hato Mayor</option><option>Hermanas Mirabal</option><option>Independencia</option><option>La Altagracia</option><option>La Romana</option><option>La Vega</option><option>María Trinidad Sánchez</option><option>Monseñor Nouel</option><option>Monte Cristi</option><option>Monte Plata</option><option>Pedernales</option><option>Peravia</option><option>Puerto Plata</option><option>Samaná</option><option>San Cristóbal</option><option>San José de Ocoa</option><option>San Juan</option><option>San Pedro de Macorís</option><option>Sánchez Ramírez</option><option>Santiago</option><option>Santiago Rodríguez</option><option>Santo Domingo</option><option>Valverde</option></select></div>
           <div class="f-group"><label class="f-label">Plan de interés</label>
             <select class="f-input" id="f-plan"><option value="pro">Pro</option><option value="basico">Básico</option></select>
           </div>
@@ -174,6 +183,7 @@
         <div class="card-sub">Revisá los datos antes de enviar. Un administrador de ATENAS la revisará antes de activarla.</div>
         <div class="summary-box">
           <div class="summary-row"><span>Organización</span><span id="sum-nombre">—</span></div>
+          <div class="summary-row" id="sum-puesto-row" style="display:none"><span>Cargo al que aspira</span><span id="sum-puesto">—</span></div>
           <div class="summary-row"><span>Tipo</span><span id="sum-tipo">—</span></div>
           <div class="summary-row"><span>Provincia</span><span id="sum-provincia">—</span></div>
           <div class="summary-row"><span>Contacto</span><span id="sum-contacto">—</span></div>
@@ -241,9 +251,34 @@ async function loginGoogle() {
   }
 }
 
+let fotoBlob = null;
+function prepararFoto(inp) {
+  const f = inp.files && inp.files[0];
+  fotoBlob = null;
+  const prev = document.getElementById('foto-prev');
+  prev.style.display = 'none';
+  if (!f) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { alert('Usa una foto JPG, PNG o WEBP.'); inp.value = ''; return; }
+  const img = new Image();
+  img.onload = () => {
+    const L = 800, k = Math.min(1, L / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(b => { fotoBlob = b; prev.src = URL.createObjectURL(b); prev.style.display = 'block'; }, 'image/jpeg', 0.85);
+  };
+  img.onerror = () => { alert('No se pudo leer la foto. Prueba con otra.'); inp.value = ''; };
+  img.src = URL.createObjectURL(f);
+}
+
 function elegirTipo(tipo) {
   tipoSeleccionado = tipo;
   document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('selected', b.dataset.tipo === tipo));
+  const esC = tipo === 'candidato';
+  document.getElementById('g-puesto').style.display = esC ? '' : 'none';
+  document.getElementById('g-foto').style.display = esC ? '' : 'none';
+  document.getElementById('lbl-nombre').textContent = esC ? 'Nombre completo del candidato *' : 'Nombre de la organización *';
+  document.getElementById('f-nombre').placeholder = esC ? 'Ej. Juan Pérez' : 'Ej. Partido de la Liberación Dominicana';
 }
 
 function irPaso(n) {
@@ -269,14 +304,27 @@ function validarPaso2() {
     err.classList.add('show');
     return;
   }
+  if (tipoSeleccionado === 'candidato' && !document.getElementById('f-puesto').value) {
+    err.textContent = 'Indica el cargo al que aspiras.';
+    err.classList.add('show');
+    return;
+  }
+  if (tipoSeleccionado === 'candidato' && !fotoBlob) {
+    err.textContent = 'Sube tu foto para continuar.';
+    err.classList.add('show');
+    return;
+  }
   irPaso(3);
 }
 
 function actualizarResumen() {
-  const TIPO_LABEL = { partido: 'Partido', movimiento: 'Movimiento', candidato: 'Candidato independiente' };
+  const TIPO_LABEL = { partido: 'Partido', movimiento: 'Movimiento', candidato: 'Candidato' };
   document.getElementById('sum-nombre').textContent = document.getElementById('f-nombre').value.trim();
   document.getElementById('sum-tipo').textContent = TIPO_LABEL[tipoSeleccionado] || '—';
   document.getElementById('sum-provincia').textContent = document.getElementById('f-provincia').value.trim() || '—';
+  const esC = tipoSeleccionado === 'candidato';
+  document.getElementById('sum-puesto-row').style.display = esC ? '' : 'none';
+  document.getElementById('sum-puesto').textContent = document.getElementById('f-puesto').value || '—';
   document.getElementById('sum-contacto').textContent = document.getElementById('f-contacto').value.trim();
 }
 
@@ -291,13 +339,31 @@ async function enviarSolicitud() {
   btn.disabled = true;
   btn.textContent = 'Enviando…';
 
+  let fotoUrl = null;
+  if (tipoSeleccionado === 'candidato') {
+    try {
+      const { data: { user } } = await db.auth.getUser();
+      const ruta = 'solicitudes/' + user.id + '.jpg';
+      const { error: eUp } = await db.storage.from('fotos-candidatos').upload(ruta, fotoBlob, { upsert: true, contentType: 'image/jpeg' });
+      if (eUp) throw eUp;
+      fotoUrl = db.storage.from('fotos-candidatos').getPublicUrl(ruta).data.publicUrl;
+    } catch (e) {
+      err.textContent = 'No se pudo subir la foto: ' + (e.message || e);
+      err.classList.add('show');
+      btn.disabled = false;
+      btn.textContent = 'Enviar solicitud';
+      return;
+    }
+  }
   const { error } = await db.rpc('crear_solicitud_organizacion', {
     p_nombre: document.getElementById('f-nombre').value.trim(),
     p_tipo: tipoSeleccionado,
     p_provincia: document.getElementById('f-provincia').value.trim() || null,
     p_plan: document.getElementById('f-plan').value,
     p_nombre_contacto: document.getElementById('f-contacto').value.trim(),
-    p_telefono_contacto: document.getElementById('f-telefono').value.trim()
+    p_telefono_contacto: document.getElementById('f-telefono').value.trim(),
+    p_puesto: tipoSeleccionado === 'candidato' ? document.getElementById('f-puesto').value : null,
+    p_foto_url: fotoUrl
   });
 
   if (error) {
