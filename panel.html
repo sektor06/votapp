@@ -4210,7 +4210,6 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
         <button id="stab-recintos" onclick="switchSegTab('recintos')" style="padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Por recinto</button>
         <button id="stab-colegios" onclick="switchSegTab('colegios')" style="padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Por colegio</button>
         <button id="stab-afiliados" onclick="switchSegTab('afiliados')" style="padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Afiliados</button>
-        <button id="stab-cedulas"  onclick="switchSegTab('cedulas')"  style="padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Verificar cédula</button>
         <button id="stab-actas"    onclick="switchSegTab('actas')"    style="padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">📋 Actas</button>
         <button id="stab-alertas"  onclick="switchSegTab('alertas')"  style="padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">⚠️ Alertas</button>
       </div>
@@ -4243,21 +4242,34 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
 
       <!-- TAB: AFILIADOS (ya votaron / sin votar) -->
       <div id="spanel-afiliados" style="display:none;">
-        <div class="kpi-row" style="margin-bottom:12px;">
-          <div class="kpi-card"><div class="kpi-n" id="sa-total">—</div><div class="kpi-l">Votantes afiliados</div></div>
-          <div class="kpi-card"><div class="kpi-n" id="sa-votaron" style="color:var(--seguro)">—</div><div class="kpi-l">Ya votaron</div></div>
-          <div class="kpi-card"><div class="kpi-n" id="sa-sinvotar" style="color:var(--dudoso)">—</div><div class="kpi-l">Sin votar</div></div>
-          <div class="kpi-card"><div class="kpi-n" id="sa-pct" style="color:var(--prm)">—</div><div class="kpi-l">% votos de afiliados</div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <div><div style="font-size:15px;font-weight:700;">Afiliados: ya votaron y sin votar</div><div style="font-size:12px;color:var(--mute);">Se actualiza en vivo con los votos que marcan los delegados · <span id="sa-hora">—</span></div></div>
+          <button type="button" class="btn-secondary" onclick="saExportar()" style="font-size:12px;padding:8px 14px;">↓ Exportar</button>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
-          <button type="button" id="sa-b-sin" class="filter-chip active" onclick="saModo('sin')">Sin votar</button>
-          <button type="button" id="sa-b-ya" class="filter-chip" onclick="saModo('ya')">Ya votaron</button>
-          <select class="mf-input" id="sa-zona" onchange="saPintar()" style="width:150px;"><option value="">Todas las zonas</option></select>
-          <input class="mf-input" id="sa-q" oninput="saPintar()" placeholder="Buscar nombre o cédula…" style="width:230px;">
+        <div style="display:grid;grid-template-columns:minmax(180px,230px) minmax(0,1fr);gap:12px;margin-bottom:12px;align-items:stretch;">
+          <div class="panel"><div class="panel-b" style="padding:14px;text-align:center;" id="sa-anillo"></div></div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
+            <div class="panel"><div class="panel-b" style="padding:16px;"><div style="font-size:12px;color:var(--mute);">Faltan por votar</div><div id="sa-sinvotar" style="font-size:38px;font-weight:800;color:var(--dudoso);line-height:1.1;">—</div><div style="font-size:12px;color:var(--mute);margin-top:4px;">de <span id="sa-total">—</span> afiliados</div></div></div>
+            <div class="panel"><div class="panel-b" style="padding:16px;"><div style="font-size:12px;color:var(--mute);">Ya votaron</div><div id="sa-votaron" style="font-size:38px;font-weight:800;color:var(--seguro);line-height:1.1;">—</div><div style="font-size:12px;color:var(--mute);margin-top:4px;"><span id="sa-pct">—</span> de tus afiliados</div></div></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:12px;">
+          <div class="panel"><div class="panel-b" style="padding:14px;"><div style="font-size:13px;font-weight:700;margin-bottom:10px;">Avance por zona</div><div id="sa-zonas"></div></div></div>
+          <div class="panel"><div class="panel-b" style="padding:14px;"><div style="font-size:13px;font-weight:700;margin-bottom:10px;">Votos por hora</div><div id="sa-horas"></div></div></div>
+        </div>
+        <div class="panel" style="margin-bottom:12px;"><div class="panel-b" style="padding:14px;"><div style="font-size:13px;font-weight:700;margin-bottom:6px;">Recintos con más afiliados sin votar</div><div id="sa-recintos"></div></div></div>
+        <div class="panel"><div class="panel-b" style="padding:14px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Lista de afiliados</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+            <button type="button" id="sa-b-todos" class="filter-chip" onclick="saModo('todos')">Todos</button>
+            <button type="button" id="sa-b-sin" class="filter-chip active" onclick="saModo('sin')">Sin votar</button>
+            <button type="button" id="sa-b-ya" class="filter-chip" onclick="saModo('ya')">Ya votaron</button>
+            <select class="mf-input" id="sa-zona" onchange="saPintar()" style="width:140px;"><option value="">Todas las zonas</option></select>
+            <select class="mf-input" id="sa-recinto" onchange="saPintar()" style="width:190px;"><option value="">Todos los recintos</option></select>
+            <input class="mf-input" id="sa-q" oninput="saPintar()" placeholder="Buscar nombre o cédula…" style="flex:1;min-width:170px;">
+          </div>
           <span id="sa-n" style="font-size:12px;color:var(--mute);"></span>
-        </div>
-        <div class="panel"><div class="panel-b tight">
-          <table class="dt"><thead><tr><th>Nombre</th><th>Cédula</th><th>Zona</th><th>Recinto</th><th class="num">N.º orden</th><th>Hora del voto</th></tr></thead>
+          <table class="dt" style="margin-top:6px;"><thead><tr><th>Nombre</th><th>Cédula</th><th>Zona</th><th>Recinto</th><th class="num">N.º orden</th><th>Estado</th></tr></thead>
           <tbody id="sa-tb"><tr><td colspan="6" class="loading-row">Cargando…</td></tr></tbody></table>
         </div></div>
       </div>
@@ -7813,9 +7825,8 @@ function exportarActas() {
 let segData = { votos:[], reportes:[], recintos:[] };
 let segInterval = null;
 
-let saDatos = null, saModoActual = 'sin';
+let saDatos = null, saModoActual = 'sin', saListaVista = [];
 async function saCargar() {
-  if (!window._rtSilencioso) document.getElementById('sa-tb').innerHTML = '<tr><td colspan="6" class="loading-row">Cargando…</td></tr>';
   let todos = [], desde = 0;
   while (true) {
     const { data, error } = await db.from('padron_prm').select('cedula,nombre,zona,recinto_codigo,numero_orden').eq('comprometido', true).order('nombre').range(desde, desde + 999);
@@ -7825,43 +7836,77 @@ async function saCargar() {
     desde += 1000;
   }
   saDatos = todos;
-  const sel = document.getElementById('sa-zona'), cur = sel.value;
-  const zonas = [...new Set(todos.map(r => r.zona).filter(Boolean))].sort();
-  sel.innerHTML = '<option value="">Todas las zonas</option>' + zonas.map(z => `<option value="${esc(z)}">Zona ${esc(z)}</option>`).join('');
-  sel.value = cur;
+  const zs = document.getElementById('sa-zona'), zc = zs.value;
+  zs.innerHTML = '<option value="">Todas las zonas</option>' + [...new Set(todos.map(r => r.zona).filter(Boolean))].sort().map(z => `<option value="${esc(z)}">Zona ${esc(z)}</option>`).join('');
+  zs.value = zc;
+  const nomRec = {}; (segData.recintos || []).forEach(r => nomRec[r.codigo] = r.nombre);
+  const rs = document.getElementById('sa-recinto'), rc = rs.value;
+  rs.innerHTML = '<option value="">Todos los recintos</option>' + [...new Set(todos.map(r => r.recinto_codigo).filter(Boolean))].sort().map(c => `<option value="${esc(c)}">${esc(c)} ${esc((nomRec[c] || '').substring(0, 28))}</option>`).join('');
+  rs.value = rc;
   saPintar();
 }
 function saModo(m) {
   saModoActual = m;
-  document.getElementById('sa-b-sin').classList.toggle('active', m === 'sin');
-  document.getElementById('sa-b-ya').classList.toggle('active', m === 'ya');
+  ['todos', 'sin', 'ya'].forEach(k => document.getElementById('sa-b-' + k).classList.toggle('active', k === m));
   saPintar();
 }
+function saHoraVoto(t) { return t ? new Date(t).toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' }) : ''; }
 function saPintar() {
   if (!saDatos) return;
   const hora = {};
-  (segData.votos || []).forEach(v => { if (v.cedula && !hora[v.cedula]) hora[v.cedula] = v.created_at; });
-  const zona = document.getElementById('sa-zona').value;
+  (segData.votos || []).forEach(v => { if (v.cedula && (!hora[v.cedula] || v.created_at < hora[v.cedula])) hora[v.cedula] = v.created_at; });
+  const nomRec = {}; (segData.recintos || []).forEach(r => nomRec[r.codigo] = r.nombre);
+  const zona = document.getElementById('sa-zona').value, rec = document.getElementById('sa-recinto').value;
   const q = (document.getElementById('sa-q').value || '').trim().toLowerCase();
-  const base = zona ? saDatos.filter(r => r.zona === zona) : saDatos;
+  const base = saDatos.filter(r => (!zona || r.zona === zona) && (!rec || r.recinto_codigo === rec));
   const ya = base.filter(r => hora[r.cedula]);
-  const total = base.length;
+  const total = base.length, sin = total - ya.length;
+  const pct = total ? Math.round(ya.length / total * 1000) / 10 : 0;
+  document.getElementById('sa-hora').textContent = 'actualizado ' + new Date().toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' });
   document.getElementById('sa-total').textContent = fmtNum(total);
   document.getElementById('sa-votaron').textContent = fmtNum(ya.length);
-  document.getElementById('sa-sinvotar').textContent = fmtNum(total - ya.length);
-  document.getElementById('sa-pct').textContent = (total ? Math.round(ya.length / total * 1000) / 10 : 0) + '%';
-  let lista = saModoActual === 'ya' ? ya : base.filter(r => !hora[r.cedula]);
+  document.getElementById('sa-sinvotar').textContent = fmtNum(sin);
+  document.getElementById('sa-pct').textContent = pct + '%';
+  // anillo
+  const C = 2 * Math.PI * 52, d = C * Math.min(1, pct / 100);
+  document.getElementById('sa-anillo').innerHTML = `<svg width="150" height="150" viewBox="0 0 140 140" role="img"><title>${pct}% de afiliados han votado</title><circle cx="70" cy="70" r="52" fill="none" stroke="#fef3c7" stroke-width="16"/><circle cx="70" cy="70" r="52" fill="none" stroke="#10b981" stroke-width="16" stroke-dasharray="${d} ${C}" transform="rotate(-90 70 70)"/><text x="70" y="68" text-anchor="middle" style="font-size:26px;font-weight:800;fill:#0f172a">${pct}%</text><text x="70" y="86" text-anchor="middle" style="font-size:11px;fill:#64748b">ya votaron</text></svg><div style="font-size:12px;color:var(--mute);">${fmtNum(ya.length)} votaron · ${fmtNum(sin)} faltan</div>`;
+  // zonas (todas las zonas, respetando el filtro de recinto)
+  const porZ = {};
+  saDatos.filter(r => !rec || r.recinto_codigo === rec).forEach(r => { const z = r.zona || 'Sin zona'; porZ[z] = porZ[z] || { t: 0, y: 0 }; porZ[z].t++; if (hora[r.cedula]) porZ[z].y++; });
+  const zs = Object.keys(porZ).sort();
+  document.getElementById('sa-zonas').innerHTML = zs.length ? zs.map(z => { const o = porZ[z], pz = Math.round(o.y / o.t * 100); return `<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;"><span style="font-weight:700;">${z === 'Sin zona' ? z : 'Zona ' + esc(z)}</span><span style="color:var(--mute);">${o.y} de ${o.t} · faltan ${o.t - o.y}</span></div><div style="height:8px;border-radius:99px;background:#fef3c7;overflow:hidden;"><div style="height:100%;width:${pz}%;background:#10b981;"></div></div></div>`; }).join('') : '<div style="color:var(--mute);font-size:12px;">Sin datos.</div>';
+  // horas
+  const porH = {}; ya.forEach(r => { const h = new Date(hora[r.cedula]).getHours(); porH[h] = (porH[h] || 0) + 1; });
+  const hs = Object.keys(porH).map(Number).sort((a, b) => a - b), mx = Math.max(1, ...Object.values(porH));
+  document.getElementById('sa-horas').innerHTML = hs.length ? '<div style="display:flex;gap:4px;align-items:flex-end;height:110px;">' + hs.map(h => `<div style="flex:1;text-align:center;"><div style="font-size:10.5px;color:var(--mute);">${porH[h]}</div><div style="height:${Math.max(3, Math.round(porH[h] / mx * 80))}px;background:var(--prm);border-radius:3px 3px 0 0;margin:0 15%;"></div><div style="font-size:10.5px;color:var(--mute);margin-top:3px;">${h % 12 || 12}${h < 12 ? 'a' : 'p'}</div></div>`).join('') + '</div>' : '<div style="color:var(--mute);font-size:12px;padding:20px 0;">Aún no hay votos de afiliados.</div>';
+  // recintos con más faltantes
+  const porR = {}; base.filter(r => !hora[r.cedula]).forEach(r => { const c = r.recinto_codigo || '—'; porR[c] = porR[c] || { n: 0, z: r.zona }; porR[c].n++; });
+  const top = Object.entries(porR).sort((a, b) => b[1].n - a[1].n).slice(0, 5);
+  document.getElementById('sa-recintos').innerHTML = top.length ? top.map(([c, o]) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px;"><span>${esc(c)} <span style="color:var(--mute);">${esc((nomRec[c] || '').substring(0, 36))}</span> ${o.z ? '<span class="pill pill-info">Zona ' + esc(o.z) + '</span>' : ''}</span><span style="font-weight:700;color:var(--dudoso);">faltan ${o.n}</span></div>`).join('') : '<div style="color:var(--seguro);font-size:12.5px;padding:6px 0;">No falta nadie por votar.</div>';
+  // lista
+  let lista = saModoActual === 'ya' ? ya : saModoActual === 'sin' ? base.filter(r => !hora[r.cedula]) : base;
   if (q) lista = lista.filter(r => (r.nombre || '').toLowerCase().includes(q) || (r.cedula || '').includes(q));
-  document.getElementById('sa-n').textContent = lista.length + ' personas' + (lista.length > 300 ? ' (mostrando 300)' : '');
+  saListaVista = lista.map(r => ({ ...r, voto: hora[r.cedula] || null, nombreRecinto: nomRec[r.recinto_codigo] || '' }));
+  document.getElementById('sa-n').textContent = lista.length + ' personas' + (lista.length > 300 ? ' (se muestran 300; el archivo exportado trae todas)' : '');
   document.getElementById('sa-tb').innerHTML = lista.length ? lista.slice(0, 300).map(r => `<tr>
     <td class="bold" style="font-size:12px;">${esc(r.nombre || '—')}</td><td style="font-size:12px;">${esc(r.cedula)}</td>
     <td>${r.zona ? '<span class="pill pill-info">Zona ' + esc(r.zona) + '</span>' : '—'}</td>
     <td style="font-size:12px;">${esc(r.recinto_codigo || '—')}</td><td class="num">${esc(r.numero_orden || '—')}</td>
-    <td style="font-size:11px;color:var(--mute);">${hora[r.cedula] ? _segHora(hora[r.cedula]) : '—'}</td></tr>`).join('')
+    <td>${hora[r.cedula] ? '<span class="pill pill-good">Votó · ' + esc(saHoraVoto(hora[r.cedula])) + '</span>' : '<span class="pill pill-warn">Sin votar</span>'}</td></tr>`).join('')
     : '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--mute);">Sin personas en esta lista.</td></tr>';
 }
+function saExportar() {
+  if (!saListaVista.length) { alert('No hay personas en la lista para exportar.'); return; }
+  const ya = saListaVista.filter(r => r.voto).length;
+  exportarDatos({
+    archivo: 'afiliados_votacion',
+    titulo: 'Afiliados: ' + saListaVista.length + ' en la lista, ' + ya + ' ya votaron',
+    headers: ['Nombre','Cédula','Zona','Recinto','Nombre recinto','N.º orden','Estado','Hora del voto'],
+    rows: saListaVista.map(r => [r.nombre, r.cedula, r.zona || '', r.recinto_codigo || '', r.nombreRecinto, r.numero_orden || '', r.voto ? 'Votó' : 'Sin votar', r.voto ? new Date(r.voto).toLocaleString('es-DO') : ''])
+  });
+}
 function switchSegTab(tab) {
-  ['mapa','recintos','colegios','afiliados','cedulas','actas','alertas'].forEach(t => {
+  ['mapa','recintos','colegios','afiliados','actas','alertas'].forEach(t => {
     document.getElementById('spanel-'+t).style.display = t===tab ? 'block' : 'none';
     const btn = document.getElementById('stab-'+t);
     btn.style.background = t===tab ? 'var(--prm)' : 'transparent';
