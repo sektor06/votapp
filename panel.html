@@ -2133,7 +2133,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
       <div style="display:flex;gap:4px;margin-bottom:14px;background:var(--bg);border-radius:10px;padding:4px;width:fit-content;flex-wrap:wrap;">
         <button id="dir-tab-estructura" onclick="switchDirTab('estructura')" style="padding:7px 16px;border-radius:8px;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;background:var(--prm);color:#fff;">Estructura</button>
         <button id="dir-tab-desempeno" onclick="switchDirTab('desempeno')" style="padding:7px 16px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Desempeño</button>
-        <button id="dir-tab-vacantes" onclick="switchDirTab('vacantes')" style="padding:7px 16px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Vacantes</button>
+        <button id="dir-tab-vacantes" onclick="switchDirTab('vacantes')" style="padding:7px 16px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Sin cobertura</button>
         <button id="dir-tab-organigrama" onclick="switchDirTab('organigrama')" style="padding:7px 16px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Organigrama</button>
         <button id="dir-tab-roles" onclick="switchDirTab('roles')" style="padding:7px 16px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Roles</button>
       </div>
@@ -2605,35 +2605,15 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
         <input type="hidden" id="og-asignar-cargo-id">
 
         <div class="mf-group" style="margin-bottom:10px;">
-          <label class="mf-label">Buscar persona ya registrada en el organigrama (nombre o cédula)</label>
+          <label class="mf-label">Buscar persona registrada en la plataforma (nombre o cédula)</label>
           <input class="mf-input" id="og-asignar-buscar" placeholder="Escribe para buscar…" oninput="ogBuscarDirigenteAsignar()">
+          <div style="font-size:11px;color:var(--mute);margin-top:4px;">Solo pueden ocupar un cargo las personas que ya tienen su usuario y han ingresado a la aplicación.</div>
           <div id="og-asignar-resultados" style="max-height:160px;overflow-y:auto;margin-top:6px;border-radius:8px;"></div>
         </div>
 
         <div id="og-asignar-seleccionado" style="display:none;background:var(--bg);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:13px;">
           <span id="og-asignar-seleccionado-nombre" style="font-weight:700;"></span>
           <button type="button" onclick="ogQuitarSeleccion()" style="all:unset;cursor:pointer;float:right;color:var(--mute);font-size:12px;">Cambiar</button>
-        </div>
-
-        <div style="text-align:center;margin:8px 0;color:var(--mute);font-size:12px;">— o —</div>
-
-        <button type="button" class="btn-secondary" onclick="ogToggleNuevo()" id="og-asignar-btn-nuevo" style="width:100%;font-size:12px;padding:9px;margin-bottom:10px;">+ Registrar persona nueva</button>
-
-        <div id="og-asignar-nuevo-wrap" style="display:none;">
-          <div class="mf-row2">
-            <div class="mf-group">
-              <label class="mf-label">Nombre completo *</label>
-              <input class="mf-input" id="og-nuevo-nombre" placeholder="Nombre y apellido">
-            </div>
-            <div class="mf-group">
-              <label class="mf-label">Cédula *</label>
-              <input class="mf-input" id="og-nuevo-cedula" placeholder="023-0000000-0">
-            </div>
-          </div>
-          <div class="mf-group" style="margin-bottom:10px;">
-            <label class="mf-label">Teléfono</label>
-            <input class="mf-input" id="og-nuevo-telefono" placeholder="809-000-0000">
-          </div>
         </div>
 
         <div id="og-asignar-error" style="background:#fee2e2;color:#dc2626;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:600;margin:6px 0;display:none;"></div>
@@ -4229,6 +4209,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
         <button id="stab-mapa"     onclick="switchSegTab('mapa')"     style="padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;background:var(--prm);color:#fff;">Mapa en vivo</button>
         <button id="stab-recintos" onclick="switchSegTab('recintos')" style="padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Por recinto</button>
         <button id="stab-colegios" onclick="switchSegTab('colegios')" style="padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Por colegio</button>
+        <button id="stab-afiliados" onclick="switchSegTab('afiliados')" style="padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Afiliados</button>
         <button id="stab-cedulas"  onclick="switchSegTab('cedulas')"  style="padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Verificar cédula</button>
         <button id="stab-actas"    onclick="switchSegTab('actas')"    style="padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">📋 Actas</button>
         <button id="stab-alertas"  onclick="switchSegTab('alertas')"  style="padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">⚠️ Alertas</button>
@@ -4257,6 +4238,27 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
             </thead>
             <tbody id="seg-rec-tb"><tr><td colspan="6" class="loading-row">Cargando…</td></tr></tbody>
           </table>
+        </div></div>
+      </div>
+
+      <!-- TAB: AFILIADOS (ya votaron / sin votar) -->
+      <div id="spanel-afiliados" style="display:none;">
+        <div class="kpi-row" style="margin-bottom:12px;">
+          <div class="kpi-card"><div class="kpi-n" id="sa-total">—</div><div class="kpi-l">Votantes afiliados</div></div>
+          <div class="kpi-card"><div class="kpi-n" id="sa-votaron" style="color:var(--seguro)">—</div><div class="kpi-l">Ya votaron</div></div>
+          <div class="kpi-card"><div class="kpi-n" id="sa-sinvotar" style="color:var(--dudoso)">—</div><div class="kpi-l">Sin votar</div></div>
+          <div class="kpi-card"><div class="kpi-n" id="sa-pct" style="color:var(--prm)">—</div><div class="kpi-l">% votos de afiliados</div></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+          <button type="button" id="sa-b-sin" class="filter-chip active" onclick="saModo('sin')">Sin votar</button>
+          <button type="button" id="sa-b-ya" class="filter-chip" onclick="saModo('ya')">Ya votaron</button>
+          <select class="mf-input" id="sa-zona" onchange="saPintar()" style="width:150px;"><option value="">Todas las zonas</option></select>
+          <input class="mf-input" id="sa-q" oninput="saPintar()" placeholder="Buscar nombre o cédula…" style="width:230px;">
+          <span id="sa-n" style="font-size:12px;color:var(--mute);"></span>
+        </div>
+        <div class="panel"><div class="panel-b tight">
+          <table class="dt"><thead><tr><th>Nombre</th><th>Cédula</th><th>Zona</th><th>Recinto</th><th class="num">N.º orden</th><th>Hora del voto</th></tr></thead>
+          <tbody id="sa-tb"><tr><td colspan="6" class="loading-row">Cargando…</td></tr></tbody></table>
         </div></div>
       </div>
 
@@ -4304,6 +4306,8 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <div style="font-size:12px;color:var(--mute);">Actas recibidas de los delegados — revisa y confirma los números.</div>
           <button class="btn-secondary" onclick="exportarActas()" style="font-size:12px;padding:8px 14px;">↓ Exportar</button>
         </div>
+        <div id="seg-actas-colegios" style="margin-bottom:14px;"></div>
+        <div style="font-size:13px;font-weight:700;margin:6px 0;">Actas recibidas</div>
         <div class="panel"><div class="panel-b tight">
           <table class="dt">
             <thead>
@@ -7632,6 +7636,7 @@ async function loadActas() {
     .select('*').order('created_at', { ascending:false });
 
   document.getElementById('seg-k-actas').textContent = (actas||[]).length;
+  renderActasColegios(actas || []);
 
   if (!actas || !actas.length) {
     tb.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:30px;color:var(--mute)">Sin actas recibidas aún.</td></tr>';
@@ -7649,8 +7654,8 @@ async function loadActas() {
     return new Date(a.created_at) - new Date(b.created_at);
   });
 
-  const EST = { pendiente:'pill-warn', revisado:'pill-info', confirmado:'pill-good', conflicto:'pill-danger', confirmada_doble:'pill-good', descartada:'pill-mute' };
-  const ESTL = { pendiente:'Pendiente', revisado:'Revisado', confirmado:'Confirmado ✓', conflicto:'⚠ En conflicto', confirmada_doble:'Confirmada x2 ✓✓', descartada:'Descartada' };
+  const EST = { pendiente:'pill-warn', revisado:'pill-info', confirmado:'pill-good', conflicto:'pill-danger', confirmada_doble:'pill-good', descartada:'pill-mute', no_legible:'pill-danger' };
+  const ESTL = { pendiente:'Pendiente', revisado:'Revisado', confirmado:'Confirmado ✓', conflicto:'⚠ En conflicto', confirmada_doble:'Confirmada x2 ✓✓', descartada:'Descartada', no_legible:'No legible · reenviar' };
 
   tb.innerHTML = actas.map(a => `<tr${a.estado === 'conflicto' ? ' style="background:#fef2f2;"' : ''}>
     <td class="bold" style="font-size:12px;">${esc(a.dirigente_nombre||'—')}</td>
@@ -7669,8 +7674,56 @@ async function loadActas() {
       ${a.estado !== 'confirmado' && a.estado !== 'conflicto' ? `<button class="btn-qr" onclick="confirmarActa('${esc(a.id)}')">Confirmar</button>` : ''}
       ${a.estado === 'conflicto' ? `<button class="btn-qr" onclick="confirmarActa('${esc(a.id)}')" style="background:var(--dudoso);color:#fff;border-color:var(--dudoso);">Esta es la correcta</button>` : ''}
       <button class="btn-qr" onclick="editarActa('${esc(a.id)}')" style="margin-left:4px;">Editar</button>
+      ${a.estado !== 'confirmado' && a.estado !== 'confirmada_doble' && a.estado !== 'no_legible' ? `<button class="btn-qr" onclick="actaNoLegible('${esc(a.id)}')" style="margin-left:4px;color:var(--dudoso);">No legible</button>` : ''}
     </td>
   </tr>`).join('');
+}
+
+// Estado de cada colegio según sus actas: sin acta / recibida / digitada / confirmada / no legible / conflicto
+let actasColFiltro = '';
+function actaEstadoColegio(lista) {
+  if (!lista.length) return 'sin_acta';
+  if (lista.some(a => a.estado === 'confirmado' || a.estado === 'confirmada_doble')) return 'confirmada';
+  if (lista.some(a => a.estado === 'conflicto')) return 'conflicto';
+  const viva = lista.filter(a => a.estado !== 'descartada');
+  if (!viva.length) return 'sin_acta';
+  if (viva.every(a => a.estado === 'no_legible')) return 'no_legible';
+  if (viva.some(a => a.total_votantes != null || a.votos_prm != null)) return 'digitada';
+  return 'recibida';
+}
+function renderActasColegios(actas) {
+  const box = document.getElementById('seg-actas-colegios'); if (!box) return;
+  const cols = segData.colegios || [];
+  const porCol = {};
+  actas.forEach(a => { (porCol[a.recinto_codigo + '|' + a.mesa] = porCol[a.recinto_codigo + '|' + a.mesa] || []).push(a); });
+  const filas = cols.map(c => {
+    const lista = porCol[c.recinto_codigo + '|' + c.numero] || [];
+    return { c, lista, est: actaEstadoColegio(lista) };
+  });
+  const ETQ = { sin_acta:['Sin acta','pill-mute'], recibida:['Recibida','pill-warn'], digitada:['Digitada','pill-info'], confirmada:['Confirmada ✓','pill-good'], no_legible:['No legible · reenviar','pill-danger'], conflicto:['⚠ En conflicto','pill-danger'] };
+  const cnt = k => filas.filter(f => f.est === k).length;
+  const chip = (k, t) => `<button type="button" class="filter-chip ${actasColFiltro === k ? 'active' : ''}" onclick="actasColFiltro='${k}';renderActasColegios(window._actasUlt||[])">${t}${k ? ' (' + cnt(k) + ')' : ' (' + filas.length + ')'}</button>`;
+  window._actasUlt = actas;
+  const ver = actasColFiltro ? filas.filter(f => f.est === actasColFiltro) : filas;
+  box.innerHTML = `<div style="font-size:13px;font-weight:700;margin-bottom:6px;">Colegios y sus actas</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${chip('', 'Todos')}${chip('sin_acta', 'Sin acta')}${chip('recibida', 'Recibidas')}${chip('digitada', 'Digitadas')}${chip('confirmada', 'Confirmadas')}${chip('no_legible', 'No legibles')}</div>
+    <div class="panel"><div class="panel-b tight"><table class="dt"><thead><tr><th>Colegio</th><th>Recinto</th><th>Zona</th><th>Delegado</th><th>Estado del acta</th><th>Acta</th></tr></thead><tbody>
+    ${ver.length ? ver.map(f => { const a = f.lista.find(x => x.foto_url); return `<tr>
+      <td class="bold">${esc(f.c.numero)}</td><td style="font-size:12px;">${esc(f.c.recinto_codigo)} <span style="color:var(--mute);font-size:11px;">${esc((f.c.recinto_nombre || '').substring(0, 24))}</span></td>
+      <td>${f.c.zona ? '<span class="pill pill-info">Zona ' + esc(f.c.zona) + '</span>' : '—'}</td><td style="font-size:12px;">${esc(f.c.delegados || '—')}</td>
+      <td><span class="pill ${ETQ[f.est][1]}">${ETQ[f.est][0]}</span></td>
+      <td>${a ? `<button class="btn-qr" onclick="verActaFoto('${esc(a.id)}')">Ver acta 📷</button>` : '—'}</td></tr>`; }).join('') : '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--mute);">Ningún colegio en este estado.</td></tr>'}
+    </tbody></table></div></div>`;
+}
+function verActaFoto(id) {
+  const a = (window._actasUlt || []).find(x => x.id === id); if (!a || !a.foto_url) return;
+  if (safeUrl(a.foto_url)) window.open(String(a.foto_url).trim(), '_blank', 'noopener');
+}
+async function actaNoLegible(id) {
+  if (!confirm('¿Marcar esta acta como NO LEGIBLE? El delegado deberá enviarla de nuevo.')) return;
+  const { error } = await db.from('actas_mesa').update({ estado: 'no_legible', notas_coordinador: 'Acta no legible: se solicitó reenviar la foto.', updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) { alert('Error: ' + error.message); return; }
+  loadActas();
 }
 
 async function confirmarActa(id) {
@@ -7753,8 +7806,55 @@ function exportarActas() {
 let segData = { votos:[], reportes:[], recintos:[] };
 let segInterval = null;
 
+let saDatos = null, saModoActual = 'sin';
+async function saCargar() {
+  if (!window._rtSilencioso) document.getElementById('sa-tb').innerHTML = '<tr><td colspan="6" class="loading-row">Cargando…</td></tr>';
+  let todos = [], desde = 0;
+  while (true) {
+    const { data, error } = await db.from('padron_prm').select('cedula,nombre,zona,recinto_codigo,numero_orden').eq('comprometido', true).order('nombre').range(desde, desde + 999);
+    if (error) { document.getElementById('sa-tb').innerHTML = '<tr><td colspan="6" style="color:var(--dudoso);padding:16px;">Error: ' + esc(error.message) + '</td></tr>'; return; }
+    todos = todos.concat(data || []);
+    if (!data || data.length < 1000) break;
+    desde += 1000;
+  }
+  saDatos = todos;
+  const sel = document.getElementById('sa-zona'), cur = sel.value;
+  const zonas = [...new Set(todos.map(r => r.zona).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">Todas las zonas</option>' + zonas.map(z => `<option value="${esc(z)}">Zona ${esc(z)}</option>`).join('');
+  sel.value = cur;
+  saPintar();
+}
+function saModo(m) {
+  saModoActual = m;
+  document.getElementById('sa-b-sin').classList.toggle('active', m === 'sin');
+  document.getElementById('sa-b-ya').classList.toggle('active', m === 'ya');
+  saPintar();
+}
+function saPintar() {
+  if (!saDatos) return;
+  const hora = {};
+  (segData.votos || []).forEach(v => { if (v.cedula && !hora[v.cedula]) hora[v.cedula] = v.created_at; });
+  const zona = document.getElementById('sa-zona').value;
+  const q = (document.getElementById('sa-q').value || '').trim().toLowerCase();
+  const base = zona ? saDatos.filter(r => r.zona === zona) : saDatos;
+  const ya = base.filter(r => hora[r.cedula]);
+  const total = base.length;
+  document.getElementById('sa-total').textContent = fmtNum(total);
+  document.getElementById('sa-votaron').textContent = fmtNum(ya.length);
+  document.getElementById('sa-sinvotar').textContent = fmtNum(total - ya.length);
+  document.getElementById('sa-pct').textContent = (total ? Math.round(ya.length / total * 1000) / 10 : 0) + '%';
+  let lista = saModoActual === 'ya' ? ya : base.filter(r => !hora[r.cedula]);
+  if (q) lista = lista.filter(r => (r.nombre || '').toLowerCase().includes(q) || (r.cedula || '').includes(q));
+  document.getElementById('sa-n').textContent = lista.length + ' personas' + (lista.length > 300 ? ' (mostrando 300)' : '');
+  document.getElementById('sa-tb').innerHTML = lista.length ? lista.slice(0, 300).map(r => `<tr>
+    <td class="bold" style="font-size:12px;">${esc(r.nombre || '—')}</td><td style="font-size:12px;">${esc(r.cedula)}</td>
+    <td>${r.zona ? '<span class="pill pill-info">Zona ' + esc(r.zona) + '</span>' : '—'}</td>
+    <td style="font-size:12px;">${esc(r.recinto_codigo || '—')}</td><td class="num">${esc(r.numero_orden || '—')}</td>
+    <td style="font-size:11px;color:var(--mute);">${hora[r.cedula] ? _segHora(hora[r.cedula]) : '—'}</td></tr>`).join('')
+    : '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--mute);">Sin personas en esta lista.</td></tr>';
+}
 function switchSegTab(tab) {
-  ['mapa','recintos','colegios','cedulas','actas','alertas'].forEach(t => {
+  ['mapa','recintos','colegios','afiliados','cedulas','actas','alertas'].forEach(t => {
     document.getElementById('spanel-'+t).style.display = t===tab ? 'block' : 'none';
     const btn = document.getElementById('stab-'+t);
     btn.style.background = t===tab ? 'var(--prm)' : 'transparent';
@@ -7763,6 +7863,7 @@ function switchSegTab(tab) {
   });
   if (tab === 'alertas') renderAlertas();
   if (tab === 'actas')   loadActas();
+  if (tab === 'afiliados') saCargar();
 }
 
 async function loadSeguimiento() {
@@ -7790,6 +7891,7 @@ async function loadSeguimiento() {
   renderRecintosTabla();
   renderColegiosSeg();
   renderAlertas();
+  if (saDatos && document.getElementById('spanel-afiliados').style.display === 'block') saPintar();
 
   { const _u = document.getElementById('seg-k-update'); if (_u) _u.textContent = new Date().toLocaleTimeString('es-DO'); }
   document.getElementById('seg-sub').textContent = `${segData.votos.length} votos confirmados · ${segData.reportes.length} reportes de mesa`;
@@ -10433,10 +10535,6 @@ async function ogCargarInstancia() {
   ogCargos = cargos || [];
   ogAsignaciones = asigs || [];
   ogReservasPorCargo = {};
-  try {
-    const { data: res, error: eRes } = await db.from('organigrama_reservas').select('cargo_id,nombre,cedula').eq('instancia_id', ogInstanciaId);
-    if (!eRes) (res || []).forEach(r => { (ogReservasPorCargo[r.cargo_id] = ogReservasPorCargo[r.cargo_id] || []).push(r); });
-  } catch (e) {}
   ogRender();
 }
 
@@ -10636,9 +10734,7 @@ function ogVacanteCardHtml(cargo) {
       <div style="text-align:center;min-width:0;">
         <div style="width:48px;height:48px;border-radius:50%;border:1px dashed var(--line);margin:0 auto 8px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:20px;">+</div>
         <div style="font-size:12px;font-weight:700;color:var(--text);line-height:1.25;">${esc(cargo.nombre)}</div>
-        ${(ogReservasPorCargo[cargo.id] || []).length
-          ? `<div style="font-size:10.5px;color:#B45309;font-weight:600;margin-top:2px;">Reservado: ${esc((ogReservasPorCargo[cargo.id])[0].nombre || '')}${ogReservasPorCargo[cargo.id].length > 1 ? ' +' + (ogReservasPorCargo[cargo.id].length - 1) : ''}</div><div style="font-size:10px;color:var(--mute);">Esperando que se registre</div>`
-          : `<div style="font-size:10.5px;color:var(--mute);">Vacante</div>`}
+        <div style="font-size:10.5px;color:var(--mute);">Vacante</div>
       </div>
       <button class="btn-qr" onclick="ogAbrirModalAsignar('${esc(cargo.id)}')" style="padding:6px 10px;font-size:11px;width:100%;">+ Asignar</button>
     </div>`;
@@ -10680,81 +10776,69 @@ async function ogMoverAsignacion(asigId, cargoId, dir) {
 
 function ogAbrirModalAsignar(cargoId) {
   ogCargoActualId = cargoId;
-  ogSeleccionDirId = null;
+  ogSeleccionUsuario = null;
   const cargo = ogCargos.find(c => c.id === cargoId);
   document.getElementById('og-asignar-title').textContent = 'Asignar — ' + (cargo?.nombre || '');
   document.getElementById('og-asignar-buscar').value = '';
   document.getElementById('og-asignar-resultados').innerHTML = '';
   document.getElementById('og-asignar-seleccionado').style.display = 'none';
-  document.getElementById('og-asignar-nuevo-wrap').style.display = 'none';
-  ['og-nuevo-nombre', 'og-nuevo-cedula', 'og-nuevo-telefono'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('og-asignar-error').style.display = 'none';
   document.getElementById('modal-og-asignar').classList.add('show');
 }
 function ogCerrarModalAsignar() { document.getElementById('modal-og-asignar').classList.remove('show'); }
 
-function ogToggleNuevo() {
-  const wrap = document.getElementById('og-asignar-nuevo-wrap');
-  wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none';
-}
-
+let ogUsuariosBusq = [];
+let ogSeleccionUsuario = null;
 async function ogBuscarDirigenteAsignar() {
   const qtext = document.getElementById('og-asignar-buscar').value.trim();
   const cont = document.getElementById('og-asignar-resultados');
   clearTimeout(ogDirBusquedaTimer);
   if (qtext.length < 2) { cont.innerHTML = ''; return; }
   ogDirBusquedaTimer = setTimeout(async () => {
-    // Busca entre las personas que YA están en algún organigrama (para no duplicarlas si ya
-    // ocupan un cargo en otra zona). No busca en "dirigentes" — son cosas separadas.
-    const { data } = await db.from('organigrama_personas').select('id,nombre,cedula')
-      .eq('organizacion_id', currentOrg.id)
-      .or(`nombre.ilike.%${qtext}%,cedula.ilike.%${qtext}%`)
-      .order('nombre').limit(8);
-    cont.innerHTML = (data || []).map(d => `
-      <div onclick="ogSeleccionarDirigente('${esc(d.id)}', this)" style="padding:7px 10px;cursor:pointer;border-radius:6px;font-size:12.5px;" data-nombre="${esc(d.nombre)}" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">
+    const { data, error } = await db.rpc('organigrama_buscar_usuarios', { p_q: qtext });
+    if (error) { cont.innerHTML = '<div style="padding:8px;color:#dc2626;font-size:12px;">Error: ' + esc(error.message) + '</div>'; return; }
+    ogUsuariosBusq = data || [];
+    cont.innerHTML = ogUsuariosBusq.map((d, i) => `
+      <div onclick="ogSeleccionarDirigente(${i})" style="padding:7px 10px;cursor:pointer;border-radius:6px;font-size:12.5px;" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''">
         <div style="font-weight:600;color:var(--text);">${esc(d.nombre)}</div>
         <div style="font-size:11px;color:var(--mute);">${esc(d.cedula || '')}</div>
-      </div>`).join('') || '<div style="padding:8px;color:var(--mute);font-size:12px;">Sin resultados.</div>';
+      </div>`).join('') || '<div style="padding:8px;color:var(--mute);font-size:12px;">Nadie con ese dato está registrado en la plataforma. Para ocupar un cargo debe crear su usuario e ingresar a la aplicación.</div>';
   }, 300);
 }
 
-function ogSeleccionarDirigente(id, el) {
-  ogSeleccionDirId = id;
-  document.getElementById('og-asignar-seleccionado-nombre').textContent = el.dataset.nombre;
+function ogSeleccionarDirigente(i) {
+  const u = ogUsuariosBusq[i]; if (!u) return;
+  ogSeleccionUsuario = u;
+  document.getElementById('og-asignar-seleccionado-nombre').textContent = u.nombre + (u.cedula ? ' · ' + u.cedula : '');
   document.getElementById('og-asignar-seleccionado').style.display = 'block';
   document.getElementById('og-asignar-resultados').innerHTML = '';
   document.getElementById('og-asignar-buscar').value = '';
 }
 function ogQuitarSeleccion() {
-  ogSeleccionDirId = null;
+  ogSeleccionUsuario = null;
   document.getElementById('og-asignar-seleccionado').style.display = 'none';
 }
 
 async function ogGuardarAsignacion() {
   const errEl = document.getElementById('og-asignar-error');
   errEl.style.display = 'none';
-  let personaId = ogSeleccionDirId;
-
-  if (!personaId) {
-    const nombre = document.getElementById('og-nuevo-nombre').value.trim();
-    const cedula = document.getElementById('og-nuevo-cedula').value.trim();
-    const telefono = document.getElementById('og-nuevo-telefono').value.trim();
-    if (!nombre || !cedula) {
-      errEl.textContent = 'Busca una persona existente o completa nombre y cédula para registrar una nueva.';
-      errEl.style.display = 'block';
-      return;
+  if (!ogSeleccionUsuario) {
+    errEl.textContent = 'Busca y elige a una persona registrada en la plataforma.';
+    errEl.style.display = 'block';
+    return;
+  }
+  const u = ogSeleccionUsuario;
+  let personaId = null;
+  {
+    const { data: ya } = await db.from('organigrama_personas').select('id').eq('organizacion_id', currentOrg.id).eq('cedula', u.cedula).maybeSingle();
+    if (ya) personaId = ya.id;
+    else {
+      const { data: nueva, error } = await db.from('organigrama_personas').insert({
+        nombre: u.nombre, cedula: u.cedula, telefono: u.telefono || '', organizacion_id: currentOrg.id
+      }).select('id').single();
+      if (error) { errEl.textContent = 'No se pudo asignar: ' + error.message; errEl.style.display = 'block'; return; }
+      personaId = nueva.id;
     }
-    // Se registra como persona del organigrama únicamente — todavía NO es un dirigente
-    // en funciones. Eso lo decide luego quien maneje el sistema, desde "Agregar como dirigente".
-    const { data: nuevaPersona, error } = await db.from('organigrama_personas').insert({
-      nombre, cedula, telefono: telefono || '', organizacion_id: currentOrg.id
-    }).select('id').single();
-    if (error) {
-      errEl.textContent = 'Error al registrar la persona: ' + error.message;
-      errEl.style.display = 'block';
-      return;
-    }
-    personaId = nuevaPersona.id;
   }
 
   const btn = document.getElementById('og-asignar-btn-guardar');
@@ -11294,9 +11378,30 @@ function renderDesempeno() {
   }).join('');
 }
 
-function renderVacantes() {
+async function renderVacantes() {
   const el = document.getElementById('dir-vacantes-content');
-  const zonas = ['A','B','C','D','E','F','G','H','I'];
+  // Cobertura completa por zona: dirigentes + estructura (organigrama) + delegados (estructura electoral)
+  const oid = currentOrg?.id;
+  const safe = async q => { try { const r = await q; return r.data || []; } catch (e) { return []; } };
+  const [zOrg, rzo, mont, inst, cat] = await Promise.all([
+    safe(db.from('zonas_organizacion').select('id,nombre').eq('organizacion_id', oid).order('nombre')),
+    safe(db.from('recinto_zona_organizacion').select('zona_id,recinto_id').eq('organizacion_id', oid)),
+    safe(db.from('montaje_electoral').select('zona,recinto_codigo,rol').eq('organizacion_id', oid)),
+    safe(db.from('organigrama_instancias').select('id,zona_id').eq('organizacion_id', oid).eq('nivel', 'zonal')),
+    safe(db.from('cargos_catalogo').select('id').eq('organizacion_id', oid).eq('nivel', 'zonal').eq('activo', true))
+  ]);
+  const asig = inst.length ? await safe(db.from('organigrama_asignaciones').select('instancia_id,cargo_id').in('instancia_id', inst.map(i => i.id))) : [];
+  const zonas = zOrg.length ? zOrg.map(z => z.nombre) : ['A','B','C','D','E','F','G','H','I'];
+  const cobertura = {};
+  zonas.forEach(zn => {
+    const zo = zOrg.find(z => z.nombre === zn);
+    const recintosZona = zo ? rzo.filter(r => r.zona_id === zo.id).length : 0;
+    const dels = mont.filter(m => m.zona === zn && m.rol === 'delegado_colegio');
+    const recConDel = new Set(dels.map(d => d.recinto_codigo)).size;
+    const ins = zo ? inst.find(i => i.zona_id === zo.id) : null;
+    const cubiertos = ins ? new Set(asig.filter(a => a.instancia_id === ins.id).map(a => a.cargo_id)).size : 0;
+    cobertura[zn] = { recintosZona, delegados: dels.length, recConDel, cubiertos, totalCargos: cat.length };
+  });
   const zonaLabels = { A:'Sur / Centro / Miramar', B:'Centro / Miramar', C:'Porvenir / Villa Velázquez', D:'Barrio Lindo / Villa Progreso', E:'Rural / Parajes', F:'Centro / Toconal', G:'Ingenio Santa Fe', H:'Restauración / Ortiz', I:'Villa Providencia / México' };
   const porZona = {};
   dirigentesData.filter(d => d.activo !== false).forEach(d => {
@@ -11307,17 +11412,24 @@ function renderVacantes() {
   zonas.forEach(z => {
     const dirs = porZona[z] || [];
     const tieneCoord = dirs.some(d => nivelesClave.includes(d.nivel));
-    const status = dirs.length === 0 ? 'sin_cobertura' : !tieneCoord ? 'sin_coordinador' : 'ok';
+    const cv = cobertura[z] || { recintosZona: 0, delegados: 0, recConDel: 0, cubiertos: 0, totalCargos: 0 };
+    const status = (dirs.length === 0 && cv.cubiertos === 0 && cv.delegados === 0) ? 'sin_cobertura'
+      : (!tieneCoord || cv.cubiertos === 0 || cv.delegados === 0) ? 'sin_coordinador' : 'ok';
     const bgs    = { sin_cobertura: '#fee2e2', sin_coordinador: '#fef3c7', ok: '#f0fdf4' };
     const bords  = { sin_cobertura: '#fca5a5', sin_coordinador: '#fcd34d', ok: '#86efac' };
     const icons  = { sin_cobertura: '🔴', sin_coordinador: '🟡', ok: '🟢' };
-    const labels = { sin_cobertura: 'Sin cobertura', sin_coordinador: 'Sin coordinador', ok: 'Cubierta' };
+    const labels = { sin_cobertura: 'Sin cobertura', sin_coordinador: 'Cobertura parcial', ok: 'Cubierta' };
     html += `<div style="background:${esc(bgs[status])};border:1.5px solid ${esc(bords[status])};border-radius:10px;padding:12px 14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <span style="font-family:'Sora',sans-serif;font-weight:700;font-size:13px;color:var(--text);">Zona ${z}</span>
         <span style="font-size:11px;font-weight:600;">${icons[status]} ${esc(labels[status])}</span>
       </div>
       <div style="font-size:11px;color:var(--mute);margin-bottom:8px;">${esc(zonaLabels[z]||'')}</div>
+      <div style="font-size:11px;color:var(--text);margin-bottom:8px;line-height:1.6;">
+        <div>${dirs.length ? '✅' : '⚪'} Dirigentes: <b>${dirs.length}</b>${tieneCoord ? '' : ' · sin coordinador'}</div>
+        <div>${cv.cubiertos ? '✅' : '⚪'} Estructura: <b>${cv.cubiertos}</b> de ${cv.totalCargos} cargos cubiertos</div>
+        <div>${cv.delegados ? '✅' : '⚪'} Delegados: <b>${cv.delegados}</b> · ${cv.recConDel} de ${cv.recintosZona} recintos con delegado</div>
+      </div>
       ${dirs.length > 0 ? dirs.slice(0,3).map(d => `<div style="font-size:12px;color:var(--text);margin-bottom:3px;"><span style="color:${esc(NIVEL_COLOR[d.nivel]||'#64748b')};font-weight:600;">•</span> ${esc(d.nombre.split(' ').slice(0,2).join(' '))} — ${esc(NIVEL_LABEL[d.nivel]||'Dirigente')}</div>`).join('') : '<div style="font-size:12px;color:#dc2626;font-weight:600;">⚠️ Ningún dirigente asignado</div>'}
       ${dirs.length > 3 ? `<div style="font-size:11px;color:var(--mute);margin-top:4px;">+${dirs.length-3} más…</div>` : ''}
       ${status !== 'ok' ? `<button class="btn-qr" onclick="abrirModalNuevoDirigente('${z}')" style="margin-top:8px;width:100%;text-align:center;">+ Asignar dirigente</button>` : ''}
