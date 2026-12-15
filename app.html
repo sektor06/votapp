@@ -1607,6 +1607,18 @@ button { background: none; border: none; cursor: pointer; }
       <!-- Formulario activo -->
       <div id="acta-formulario" style="padding:0 14px;">
 
+        <!-- Nivel del acta -->
+        <div style="background:var(--surface);border-radius:14px;padding:16px;margin-bottom:12px;">
+          <label style="font-size:13px;font-weight:700;color:var(--ink);display:block;margin-bottom:8px;">🗳️ ¿Qué acta vas a subir?</label>
+          <select id="acta-nivel" style="width:100%;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:8px;padding:10px;font-size:14px;font-family:inherit;outline:none;">
+            <option value="presidencial">Presidencial</option>
+            <option value="senadores">Senadores</option>
+            <option value="diputados">Diputados</option>
+            <option value="municipal">Municipal</option>
+          </select>
+          <div style="font-size:11px;color:var(--ink-2);margin-top:6px;">Cada colegio tiene un acta por nivel. Sube una por una.</div>
+        </div>
+
         <!-- Foto del acta -->
         <div style="background:var(--surface);border-radius:14px;padding:16px;margin-bottom:12px;">
           <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px;">📷 Foto del acta</div>
@@ -2991,6 +3003,7 @@ async function enviarActa() {
   errEl.style.display = 'none';
   sucEl.style.display = 'none';
 
+  const nivel   = document.getElementById('acta-nivel')?.value || 'presidencial';
   const mesa    = document.getElementById('acta-mesa')?.value.trim() || null;
   const prm     = parseInt(document.getElementById('acta-prm')?.value)||0;
   const pld     = parseInt(document.getElementById('acta-pld')?.value)||0;
@@ -3024,7 +3037,7 @@ async function enviarActa() {
   if (fotoInput?.files[0]) {
     const file = fotoInput.files[0];
     const ext  = file.name.split('.').pop() || 'jpg';
-    const path = `actas/${currentDirigente.id}_mesa${mesa}_${Date.now()}.${ext}`;
+    const path = `actas/${currentDirigente.id}_${nivel}_mesa${mesa}_${Date.now()}.${ext}`;
     const { data: uploadData, error: uploadError } = await db.storage
       .from('actas-electorales')
       .upload(path, file, { upsert: true });
@@ -3047,7 +3060,8 @@ async function enviarActa() {
     p_votos_otros: otros,
     p_votos_nulos: nulos,
     p_votos_blancos: blancos,
-    p_total_votantes: total
+    p_total_votantes: total,
+    p_nivel: nivel
   });
 
   btn.disabled = false; btn.textContent = '📤 Enviar acta al coordinador';

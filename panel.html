@@ -1879,7 +1879,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
       </button>
       <button type="button" class="sb-item" data-view="conteo" onclick="navTo('conteo')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        Cómputo electoral
+        Conteo de recinto
       </button>
 
       <div class="sb-section" id="sb-sec-marketplace">Marketplace</div>
@@ -4312,6 +4312,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <table class="dt">
             <thead>
               <tr>
+                <th>Nivel</th>
                 <th>Delegado</th>
                 <th>Recinto</th>
                 <th>Zona</th>
@@ -4327,7 +4328,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
                 <th>Acción</th>
               </tr>
             </thead>
-            <tbody id="seg-actas-tb"><tr><td colspan="13" class="loading-row">Cargando actas…</td></tr></tbody>
+            <tbody id="seg-actas-tb"><tr><td colspan="14" class="loading-row">Cargando actas…</td></tr></tbody>
           </table>
         </div></div>
       </div>
@@ -4342,7 +4343,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
 
     <main class="content" id="view-conteo" data-view-content style="display:none">
       <div class="content-h">
-        <div class="content-h-l"><h1 class="content-title">Cómputo electoral</h1><p class="content-sub">Resultados en vivo, el día de las elecciones</p></div>
+        <div class="content-h-l"><h1 class="content-title">Conteo de recinto</h1><p class="content-sub">Resultados en vivo, el día de las elecciones</p></div>
         <div class="content-h-r"><button class="btn-qr" onclick="loadConteoFinal()">↻ Actualizar</button></div>
       </div>
 
@@ -5110,7 +5111,7 @@ const MODULOS_PANEL = [
   { key:'dirigencial', label:'Dirigentes' }, { key:'afiliados', label:'Afiliados' },
   { key:'candidatos', label:'Candidatos' }, { key:'solicitudes', label:'Solicitudes' },
   { key:'montaje', label:'Estructura electoral' }, { key:'logistica', label:'Logística y Presupuesto' },
-  { key:'seguimiento', label:'Seguimiento' }, { key:'conteo', label:'Cómputo electoral' },
+  { key:'seguimiento', label:'Seguimiento' }, { key:'conteo', label:'Conteo de recinto' },
 ];
 // Solo los módulos que existen para este tipo de organización (el candidato no usa Organigrama)
 function modulosDisponibles() {
@@ -7630,7 +7631,7 @@ async function loadConteoFinal() {
 async function loadActas() {
   const tb = document.getElementById('seg-actas-tb');
   if (!tb) return;
-  tb.innerHTML = '<tr><td colspan="13" class="loading-row">Cargando…</td></tr>';
+  tb.innerHTML = '<tr><td colspan="14" class="loading-row">Cargando…</td></tr>';
 
   const { data: actas } = await db.from('actas_mesa')
     .select('*').order('created_at', { ascending:false });
@@ -7639,7 +7640,7 @@ async function loadActas() {
   renderActasColegios(actas || []);
 
   if (!actas || !actas.length) {
-    tb.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:30px;color:var(--mute)">Sin actas recibidas aún.</td></tr>';
+    tb.innerHTML = '<tr><td colspan="14" style="text-align:center;padding:30px;color:var(--mute)">Sin actas recibidas aún.</td></tr>';
     return;
   }
 
@@ -7648,8 +7649,8 @@ async function loadActas() {
     const aConf = a.estado === 'conflicto' ? 0 : 1;
     const bConf = b.estado === 'conflicto' ? 0 : 1;
     if (aConf !== bConf) return aConf - bConf;
-    const claveA = `${a.recinto_codigo}|${a.mesa}`;
-    const claveB = `${b.recinto_codigo}|${b.mesa}`;
+    const claveA = `${a.nivel||''}|${a.recinto_codigo}|${a.mesa}`;
+    const claveB = `${b.nivel||''}|${b.recinto_codigo}|${b.mesa}`;
     if (claveA !== claveB) return claveA.localeCompare(claveB);
     return new Date(a.created_at) - new Date(b.created_at);
   });
@@ -7658,6 +7659,7 @@ async function loadActas() {
   const ESTL = { pendiente:'Pendiente', revisado:'Revisado', confirmado:'Confirmado ✓', conflicto:'⚠ En conflicto', confirmada_doble:'Confirmada x2 ✓✓', descartada:'Descartada', no_legible:'No legible · reenviar' };
 
   tb.innerHTML = actas.map(a => `<tr${a.estado === 'conflicto' ? ' style="background:#fef2f2;"' : ''}>
+    <td><span class="pill pill-info">${esc(ACTA_NIVELES[a.nivel] || a.nivel || 'Presidencial')}</span></td>
     <td class="bold" style="font-size:12px;">${esc(a.dirigente_nombre||'—')}</td>
     <td style="font-size:12px;color:var(--mute);">${esc(a.recinto_codigo||'—')}</td>
     <td>${a.zona ? `<span class="pill pill-info">Zona ${esc(a.zona)}</span>` : '—'}</td>
@@ -7680,6 +7682,8 @@ async function loadActas() {
 }
 
 // Estado de cada colegio según sus actas: sin acta / recibida / digitada / confirmada / no legible / conflicto
+const ACTA_NIVELES = { presidencial:'Presidencial', senadores:'Senadores', diputados:'Diputados', municipal:'Municipal' };
+let actasNivel = 'presidencial';
 let actasColFiltro = '';
 function actaEstadoColegio(lista) {
   if (!lista.length) return 'sin_acta';
@@ -7695,7 +7699,7 @@ function renderActasColegios(actas) {
   const box = document.getElementById('seg-actas-colegios'); if (!box) return;
   const cols = segData.colegios || [];
   const porCol = {};
-  actas.forEach(a => { (porCol[a.recinto_codigo + '|' + a.mesa] = porCol[a.recinto_codigo + '|' + a.mesa] || []).push(a); });
+  actas.filter(a => (a.nivel || 'presidencial') === actasNivel).forEach(a => { (porCol[a.recinto_codigo + '|' + a.mesa] = porCol[a.recinto_codigo + '|' + a.mesa] || []).push(a); });
   const filas = cols.map(c => {
     const lista = porCol[c.recinto_codigo + '|' + c.numero] || [];
     return { c, lista, est: actaEstadoColegio(lista) };
@@ -7705,7 +7709,9 @@ function renderActasColegios(actas) {
   const chip = (k, t) => `<button type="button" class="filter-chip ${actasColFiltro === k ? 'active' : ''}" onclick="actasColFiltro='${k}';renderActasColegios(window._actasUlt||[])">${t}${k ? ' (' + cnt(k) + ')' : ' (' + filas.length + ')'}</button>`;
   window._actasUlt = actas;
   const ver = actasColFiltro ? filas.filter(f => f.est === actasColFiltro) : filas;
-  box.innerHTML = `<div style="font-size:13px;font-weight:700;margin-bottom:6px;">Colegios y sus actas</div>
+  const nivBtns = Object.entries(ACTA_NIVELES).map(([k, t]) => `<button type="button" class="filter-chip ${actasNivel === k ? 'active' : ''}" onclick="actasNivel='${k}';renderActasColegios(window._actasUlt||[])">${t}</button>`).join('');
+  box.innerHTML = `<div style="font-size:13px;font-weight:700;margin-bottom:6px;">Colegios y sus actas — ${ACTA_NIVELES[actasNivel]}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${nivBtns}</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${chip('', 'Todos')}${chip('sin_acta', 'Sin acta')}${chip('recibida', 'Recibidas')}${chip('digitada', 'Digitadas')}${chip('confirmada', 'Confirmadas')}${chip('no_legible', 'No legibles')}</div>
     <div class="panel"><div class="panel-b tight"><table class="dt"><thead><tr><th>Colegio</th><th>Recinto</th><th>Zona</th><th>Delegado</th><th>Estado del acta</th><th>Acta</th></tr></thead><tbody>
     ${ver.length ? ver.map(f => { const a = f.lista.find(x => x.foto_url); return `<tr>
@@ -7749,6 +7755,7 @@ async function confirmarActa(id) {
     })
     .eq('recinto_codigo', actaActual.recinto_codigo)
     .eq('mesa', actaActual.mesa)
+    .eq('nivel', actaActual.nivel || 'presidencial')
     .eq('organizacion_id', actaActual.organizacion_id)
     .eq('estado', 'conflicto')
     .neq('id', id);
@@ -7790,9 +7797,9 @@ function exportarActas() {
       if (!data?.length) { alert('Sin actas para exportar'); return; }
       exportarDatos({
         archivo: 'actas_electorales', titulo: 'Actas electorales',
-        headers: ['Delegado','Recinto','Zona','Mesa','PRM','PLD','FP','Otros','Nulos','Blancos','Total','Estado','Foto','Fecha'],
+        headers: ['Nivel','Delegado','Recinto','Zona','Mesa','PRM','PLD','FP','Otros','Nulos','Blancos','Total','Estado','Foto','Fecha'],
         rows: data.map(a => [
-          a.dirigente_nombre||'', a.recinto_codigo||'', a.zona||'', a.mesa||'',
+          ACTA_NIVELES[a.nivel]||'Presidencial', a.dirigente_nombre||'', a.recinto_codigo||'', a.zona||'', a.mesa||'',
           a.votos_prm||0, a.votos_pld||0, a.votos_fp||0, a.votos_otros||0,
           a.votos_nulos||0, a.votos_blancos||0, a.total_votantes||0,
           a.estado||'', a.foto_url||'',
@@ -8663,7 +8670,7 @@ function presSetSel(id, val) {
 }
 async function loadLogistica() {
   try {
-    const { data: dr } = await db.from('dirigentes').select('nombre').eq('activo', true).order('nombre');
+    const { data: dr } = await db.rpc('usuarios_plataforma_org');
     presResponsables = [...new Set((dr || []).map(d => d.nombre).filter(Boolean))];
   } catch (e) {}
   const [{ data: ing }, { data: gas }, { data: veh }, { data: pre }] = await Promise.all([
