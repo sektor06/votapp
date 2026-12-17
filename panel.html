@@ -2970,12 +2970,16 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
         <div class="mf-row2">
           <div class="mf-group">
             <label class="mf-label">Municipio</label>
-            <select class="mf-input" id="cand-municipio"><option value="">Selecciona municipio…</option></select>
+            <select class="mf-input" id="cand-municipio" onchange="candCargarDM()"><option value="">Selecciona municipio…</option></select>
           </div>
           <div class="mf-group">
             <label class="mf-label">Partido</label>
-            <select class="mf-input" id="cand-partido"><option>PRM</option><option>PLD</option><option>FP</option><option>PRD</option><option>PRSC</option><option>Alianza País</option><option>Otro</option><option>Independiente</option></select>
+            <select class="mf-input" id="cand-partido-f"><option>PRM</option><option>PLD</option><option>FP</option><option>PRD</option><option>PRSC</option><option>Alianza País</option><option>Otro</option><option>Independiente</option></select>
           </div>
+        </div>
+        <div class="mf-group" id="cand-dm-wrap" style="display:none;">
+          <label class="mf-label">Distrito municipal</label>
+          <select class="mf-input" id="cand-dm"><option value="">— Ninguno (zona urbana del municipio) —</option></select>
         </div>
         <div class="mf-row2">
           <div class="mf-group">
@@ -3839,6 +3843,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
       <!-- TABS -->
       <div style="display:flex;gap:4px;margin-bottom:14px;background:var(--bg);border-radius:10px;padding:4px;width:fit-content;">
         <button id="mtab-recintos"  onclick="switchMontTab('recintos')"  style="padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;background:var(--prm);color:#fff;">Por recinto</button>
+        <button id="mtab-colegios" onclick="switchMontTab('colegios')" style="padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Por colegio</button>
         <button id="mtab-delegados" onclick="switchMontTab('delegados')" style="padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">Lista delegados</button>
         <button id="mtab-vacias"    onclick="switchMontTab('vacias')"    style="padding:7px 14px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:transparent;color:var(--mute);">⚠️ Sin cobertura</button>
       </div>
@@ -3846,6 +3851,15 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
       <!-- TAB: POR RECINTO -->
       <div id="mpanel-recintos">
         <div id="mont-recintos-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;"></div>
+      </div>
+
+      <!-- TAB: POR COLEGIO -->
+      <div id="mpanel-colegios" style="display:none;">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+          <select class="mf-input" id="col-recinto" onchange="renderColegios()" style="max-width:420px;"><option value="">Todos los recintos (resumen)</option></select>
+          <span style="font-size:12px;color:var(--mute);">Cada colegio tiene 1 delegado titular y 1 suplente.</span>
+        </div>
+        <div id="mont-colegios-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;"></div>
       </div>
 
       <!-- TAB: LISTA DELEGADOS -->
@@ -4023,6 +4037,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
             <select class="mf-input" id="del-rol">
               <option value="">Selecciona cargo</option>
               <option value="delegado_colegio">Delegado de colegio (conteo)</option>
+              <option value="suplente">Suplente de colegio</option>
               <option value="coordinador_gerente">Coordinador-Gerente</option>
               <option value="sub_coordinador">Sub-Coordinador</option>
               <option value="dir_delegados_suplentes">Dir. de Delegados y Suplentes</option>
@@ -8203,14 +8218,16 @@ let montajeData = [];
 let recintosMap = {};
 let montajeFiltrado = [];
 
+const COLEGIO_ROLES = ['delegado_colegio','suplente'];
 const ROL_LABEL = {
-  delegado_colegio:'Delegado de colegio', coordinador_gerente:'Coordinador-Gerente', sub_coordinador:'Sub-Coordinador',
+  delegado_colegio:'Delegado de colegio', suplente:'Suplente de colegio', coordinador_gerente:'Coordinador-Gerente', sub_coordinador:'Sub-Coordinador',
   dir_delegados_suplentes:'Dir. de Delegados y Suplentes', dir_reporteros:'Dir. de Reporteros',
   dir_logistica:'Dir. de Logística', dir_movilidad_voto:'Dir. de Movilidad del Voto',
   dir_seguridad_electoral:'Dir. de Seguridad Electoral', coord_mujeres:'Coord. de Mujeres',
   coord_juventud:'Coord. de Juventud', dir_verificacion_resultados:'Dir. de Verificación y Resultados',
 };
 const ROL_COLOR = {
+  suplente:'#0891b2',
   delegado_colegio:'#10b981', coordinador_gerente:'#0047AB', sub_coordinador:'#0891b2',
   dir_delegados_suplentes:'#7c3aed', dir_reporteros:'#b8892e',
   dir_logistica:'#71717a', dir_movilidad_voto:'#059669',
@@ -8221,7 +8238,7 @@ const EST_MONT  = { confirmado:'pill-good', pendiente:'pill-warn', reemplazar:'p
 const EST_LMONT = { confirmado:'Confirmado', pendiente:'Pendiente', reemplazar:'Reemplazar' };
 
 function switchMontTab(tab) {
-  ['recintos','delegados','vacias'].forEach(t => {
+  ['recintos','colegios','delegados','vacias'].forEach(t => {
     document.getElementById('mpanel-'+t).style.display = t===tab ? 'block' : 'none';
     const btn = document.getElementById('mtab-'+t);
     btn.style.background = t===tab ? 'var(--prm)' : 'transparent';
@@ -8229,6 +8246,7 @@ function switchMontTab(tab) {
     btn.style.fontWeight = t===tab ? '700' : '600';
   });
   if (tab === 'vacias') renderMesasVacias();
+  if (tab === 'colegios') renderColegios();
 }
 
 async function loadMontaje() {
@@ -8253,7 +8271,7 @@ async function loadMontaje() {
     recList.map(r => `<option value="${esc(r.codigo)}">${esc(r.codigo)} — ${(r.nombre||'').substring(0,35)} (Zona ${esc(r.zona||'?')})</option>`).join('');
 
   // Calcular cobertura — ahora por los 10 cargos del CRE, no por mesas
-  const CARGOS = Object.keys(ROL_LABEL).filter(r => r !== 'delegado_colegio'); // los 10 cargos oficiales
+  const CARGOS = Object.keys(ROL_LABEL).filter(r => !COLEGIO_ROLES.includes(r)); // los 10 cargos oficiales
   const totalCargos = recList.length * CARGOS.length;
   let cargosCubiertos = 0;
   recList.forEach(r => {
@@ -8272,6 +8290,7 @@ async function loadMontaje() {
   montajeFiltrado = [...montajeData];
   renderRecintos();
   renderListaDelegados();
+  if (document.getElementById('mpanel-colegios').style.display !== 'none') renderColegios();
 }
 
 function filtrarMontaje() {
@@ -8287,6 +8306,7 @@ function filtrarMontaje() {
   });
   renderRecintos();
   renderListaDelegados();
+  if (document.getElementById('mpanel-colegios').style.display !== 'none') renderColegios();
 }
 
 function renderRecintos() {
@@ -8323,7 +8343,7 @@ function renderRecintos() {
   grid.innerHTML = cards.map(cod => {
     const rec  = recintosMap[cod] || { codigo:cod, nombre:'Recinto '+cod, zona:'?', total_colegios:0 };
     const dels = porRecinto[cod] || [];
-    const CARGOS = Object.keys(ROL_LABEL).filter(r => r !== 'delegado_colegio');
+    const CARGOS = Object.keys(ROL_LABEL).filter(r => !COLEGIO_ROLES.includes(r));
     const total = CARGOS.length;
     const cubiertas = new Set(dels.filter(d=>CARGOS.includes(d.rol)).map(d=>d.rol)).size;
     const pct = total ? Math.min(100, Math.round(cubiertas/total*100)) : 0;
@@ -8358,6 +8378,87 @@ function renderRecintos() {
   }).join('');
 }
 
+let colegiosData = null;
+async function cargarColegiosData() {
+  if (colegiosData) return;
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db.from('colegios_prm').select('id, numero, recinto_id, cantidad_electores').order('recinto_id').order('numero').range(from, from + 999);
+    if (error || !data) break;
+    out.push(...data);
+    if (data.length < 1000) break;
+  }
+  colegiosData = out;
+}
+
+async function renderColegios() {
+  const grid = document.getElementById('mont-colegios-grid');
+  if (!grid) return;
+  grid.innerHTML = '<div style="color:var(--mute);font-size:13px;padding:20px;">Cargando colegios…</div>';
+  await cargarColegiosData();
+  const zonaSel = document.getElementById('mont-f-zona').value;
+  const qSel = (document.getElementById('mont-search').value || '').toLowerCase().trim();
+  const sel = document.getElementById('col-recinto');
+  const actual = sel.value;
+  const recs = Object.values(recintosMap).filter(r => !zonaSel || String(r.zona || '') === zonaSel).sort((a, b) => String(a.codigo).localeCompare(String(b.codigo)));
+  sel.innerHTML = '<option value="">Todos los recintos (resumen)</option>' + recs.map(r => `<option value="${esc(r.codigo)}">${esc(r.codigo)} — ${esc((r.nombre || '').substring(0, 40))} (Zona ${esc(r.zona || '?')})</option>`).join('');
+  sel.value = recs.some(r => r.codigo === actual) ? actual : '';
+  const cod = sel.value;
+  const porRecId = {};
+  (colegiosData || []).forEach(c => { (porRecId[c.recinto_id] = porRecId[c.recinto_id] || []).push(c); });
+  const asign = {};
+  montajeData.filter(d => COLEGIO_ROLES.includes(d.rol) && d.mesa).forEach(d => { asign[d.recinto_codigo + '|' + d.mesa + '|' + d.rol] = d; });
+
+  if (!cod) {
+    const lista = recs.filter(r => !qSel || String(r.codigo).toLowerCase().includes(qSel) || String(r.nombre || '').toLowerCase().includes(qSel));
+    if (!lista.length) { grid.innerHTML = '<div style="color:var(--mute);font-size:13px;padding:20px;">Sin recintos para mostrar.</div>'; return; }
+    grid.innerHTML = lista.map(r => {
+      const cols = porRecId[r.id] || [];
+      const conDel = cols.filter(c => asign[r.codigo + '|' + c.numero + '|delegado_colegio']).length;
+      const conSup = cols.filter(c => asign[r.codigo + '|' + c.numero + '|suplente']).length;
+      const tot = cols.length * 2, cub = conDel + conSup;
+      const pct = tot ? Math.round(cub / tot * 100) : 0;
+      const col = pct === 100 ? 'var(--seguro)' : pct >= 50 ? 'var(--probable)' : 'var(--dudoso)';
+      return `<div onclick="document.getElementById('col-recinto').value='${esc(r.codigo)}';renderColegios();" style="cursor:pointer;background:var(--card,#fff);border:1.5px solid var(--line,#e5e7eb);border-radius:12px;padding:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div><div style="font-family:'Sora',sans-serif;font-weight:700;font-size:13px;">${esc(r.codigo)} — ${esc((r.nombre || '').substring(0, 30))}</div>
+          <div style="font-size:11px;color:var(--mute);">Zona ${esc(r.zona || '?')} · ${cols.length} colegios</div></div>
+          <div style="font-size:18px;font-weight:800;color:${col};">${pct}%</div>
+        </div>
+        <div style="background:rgba(0,0,0,.08);border-radius:4px;height:6px;margin:10px 0;"><div style="background:${col};height:6px;border-radius:4px;width:${pct}%;"></div></div>
+        <div style="font-size:12px;color:var(--text);">Delegados: <b>${conDel}</b> de ${cols.length} · Suplentes: <b>${conSup}</b> de ${cols.length}</div>
+      </div>`;
+    }).join('');
+    return;
+  }
+
+  const rec = recintosMap[cod];
+  const cols = (porRecId[rec?.id] || []).slice().sort((a, b) => String(a.numero).localeCompare(String(b.numero), undefined, { numeric: true }));
+  if (!cols.length) { grid.innerHTML = '<div style="color:var(--mute);font-size:13px;padding:20px;">Este recinto no tiene colegios cargados.</div>'; return; }
+  const bgs = { 0: '#fee2e2', 1: '#fef3c7', 2: '#f0fdf4' }, bords = { 0: '#fca5a5', 1: '#fcd34d', 2: '#86efac' };
+  const fila = (c, rol, etiqueta) => {
+    const d = asign[cod + '|' + c.numero + '|' + rol];
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;padding:6px 0;border-top:1px solid rgba(0,0,0,.07);">
+      <div style="min-width:0;"><div style="font-size:10px;font-weight:700;color:${esc(ROL_COLOR[rol] || '#64748b')};">${etiqueta}</div>
+      <div style="color:${d ? 'var(--text)' : 'var(--mute)'};font-weight:${d ? 600 : 400};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d ? esc(d.nombre || '—') : 'Vacante'}</div></div>
+      ${d ? `<button class="btn-qr" onclick="editarDelegado('${esc(d.id)}')">Editar</button>` : `<button class="btn-qr" onclick="abrirModalDelegado('${esc(cod)}','${esc(c.numero)}','${rol}')">+ Agregar</button>`}
+    </div>`;
+  };
+  grid.innerHTML = cols.map(c => {
+    const n = (asign[cod + '|' + c.numero + '|delegado_colegio'] ? 1 : 0) + (asign[cod + '|' + c.numero + '|suplente'] ? 1 : 0);
+    const pct = n * 50;
+    return `<div style="background:${bgs[n]};border:1.5px solid ${bords[n]};border-radius:12px;padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+        <div><div style="font-family:'Sora',sans-serif;font-weight:700;font-size:13px;">Colegio ${esc(c.numero)}</div>
+        <div style="font-size:11px;color:var(--mute);">Zona ${esc(rec.zona || '?')} · ${n} de 2 puestos${c.cantidad_electores ? ' · ' + fmtNum(c.cantidad_electores) + ' electores' : ''}</div></div>
+        <div style="font-size:18px;font-weight:800;color:${n === 2 ? 'var(--seguro)' : n === 1 ? 'var(--probable)' : 'var(--dudoso)'};">${pct}%</div>
+      </div>
+      ${fila(c, 'delegado_colegio', 'DELEGADO TITULAR')}
+      ${fila(c, 'suplente', 'SUPLENTE')}
+    </div>`;
+  }).join('');
+}
+
 function renderListaDelegados() {
   const tb = document.getElementById('mont-del-tb');
   if (!montajeFiltrado.length) { tb.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--mute)">Sin delegados registrados.</td></tr>'; return; }
@@ -8378,7 +8479,7 @@ function renderListaDelegados() {
 
 function renderMesasVacias() {
   const el = document.getElementById('mont-vacias-content');
-  const CARGOS = Object.keys(ROL_LABEL).filter(r => r !== 'delegado_colegio');
+  const CARGOS = Object.keys(ROL_LABEL).filter(r => !COLEGIO_ROLES.includes(r));
   const porRecinto = {};
   montajeData.forEach(d => {
     if (!porRecinto[d.recinto_codigo]) porRecinto[d.recinto_codigo] = new Set();
@@ -8478,7 +8579,7 @@ function delElegirDirigente() {
   if (d.zona && !document.getElementById('del-zona').value) document.getElementById('del-zona').value = d.zona;
 }
 
-function abrirModalDelegado(reciCodigo) {
+function abrirModalDelegado(reciCodigo, mesaPre, rolPre) {
   delCargarDirigentes(); const _dd = document.getElementById('del-dirigente'); if (_dd) _dd.value = '';
   ['del-nombre','del-cedula','del-telefono','del-notas'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('del-mesa').innerHTML = '<option value="">Selecciona un recinto primero</option>';
@@ -8494,8 +8595,9 @@ function abrirModalDelegado(reciCodigo) {
     document.getElementById('del-recinto').value = reciCodigo;
     const rec = recintosMap[reciCodigo];
     if (rec?.zona) document.getElementById('del-zona').value = rec.zona;
-    cargarMesasRecinto();
+    cargarMesasRecinto(mesaPre || undefined);
   }
+  if (rolPre) document.getElementById('del-rol').value = rolPre;
   document.getElementById('modal-delegado').classList.add('show');
 }
 
@@ -8541,6 +8643,14 @@ async function guardarDelegado() {
   if (!nombre || !rol || !recinto) {
     errEl.textContent = 'Nombre, cargo y recinto son obligatorios.';
     errEl.style.display = 'block'; return;
+  }
+
+  if (COLEGIO_ROLES.includes(rol)) {
+    if (!mesa) { errEl.textContent = 'Selecciona el colegio para este cargo.'; errEl.style.display = 'block'; return; }
+    const dup = montajeData.find(x => x.rol === rol && x.recinto_codigo === recinto && String(x.mesa) === String(mesa) && String(x.id) !== String(editId));
+    if (dup) { errEl.textContent = 'Este colegio ya tiene ' + (rol === 'suplente' ? 'suplente' : 'delegado') + ': ' + (dup.nombre || '—') + '. Edítalo o quítalo primero.'; errEl.style.display = 'block'; return; }
+    const { data: reg, error: regErr } = await db.rpc('perfil_existe', { p_cedula: cedula });
+    if (regErr || !reg) { errEl.textContent = 'Esta persona aún no está registrada en la plataforma. Debe crear su usuario en la app (con su cédula) antes de asignarla.'; errEl.style.display = 'block'; return; }
   }
 
   btn.disabled = true; btn.textContent = 'Guardando…';
@@ -9442,6 +9552,22 @@ async function candCargarMunicipios(valor) {
   if (valor && !lista.includes(valor)) lista.push(valor);
   sel.innerHTML = '<option value="">Selecciona municipio…</option>' + lista.map(n => `<option>${esc(n)}</option>`).join('');
   if (typeof valor === 'string') sel.value = valor;
+  candCargarDM(window._candDMpend);
+  window._candDMpend = undefined;
+}
+async function candCargarDM(valor) {
+  const sel = document.getElementById('cand-dm'), wrap = document.getElementById('cand-dm-wrap'); if (!sel) return;
+  const prov = document.getElementById('cand-provincia').value, mun = document.getElementById('cand-municipio').value;
+  sel.innerHTML = '<option value="">— Ninguno (zona urbana del municipio) —</option>';
+  wrap.style.display = 'none';
+  if (!prov || !mun) return;
+  const { data } = await db.from('catalogo_distritos_municipales').select('nombre').eq('provincia', prov).eq('municipio', mun).order('nombre');
+  const lista = (data || []).map(d => d.nombre);
+  if (valor && !lista.includes(valor)) lista.push(valor);
+  if (!lista.length) return;
+  sel.innerHTML += lista.map(n => `<option>${esc(n)}</option>`).join('');
+  if (typeof valor === 'string') sel.value = valor;
+  wrap.style.display = '';
 }
 function abrirModalCandidato(id) {
   const c = id ? candidatosData.find(x => x.id === id) : null;
@@ -9450,8 +9576,9 @@ function abrirModalCandidato(id) {
   document.getElementById('cand-nombre').value = c?.nombre || '';
   { const sc = document.getElementById('cand-cargo'), v = c?.cargo || ''; if (v && ![...sc.options].some(o => o.value === v || o.text === v)) sc.add(new Option(v, v)); sc.value = v; }
   document.getElementById('cand-provincia').value = c?.provincia || '';
+  window._candDMpend = c?.distrito_municipal || '';
   candCargarMunicipios(c?.municipio || '');
-  { const sp = document.getElementById('cand-partido'), v = c?.partido || (currentOrg?.nombre || 'PRM'); if (![...sp.options].some(o => o.value === v || o.text === v)) sp.add(new Option(v, v)); sp.value = v; }
+  { const sp = document.getElementById('cand-partido-f'), v = c?.partido || (currentOrg?.nombre || 'PRM'); if (![...sp.options].some(o => o.value === v || o.text === v)) sp.add(new Option(v, v)); sp.value = v; }
   document.getElementById('cand-telefono').value = c?.telefono || '';
   document.getElementById('cand-email').value = c?.email || '';
   document.getElementById('cand-error').style.display = 'none';
@@ -9486,7 +9613,7 @@ async function guardarCandidato() {
   const cargo = document.getElementById('cand-cargo').value.trim();
   const provincia = document.getElementById('cand-provincia').value.trim();
   const municipio = document.getElementById('cand-municipio').value.trim();
-  const partidoSel = document.getElementById('cand-partido').value;
+  const partidoSel = document.getElementById('cand-partido-f').value;
   const telefono = document.getElementById('cand-telefono').value.trim();
   const email = document.getElementById('cand-email').value.trim();
   const errEl = document.getElementById('cand-error');
@@ -9503,7 +9630,7 @@ async function guardarCandidato() {
   errEl.style.display = 'none';
 
   const payload = {
-    nombre, cargo, provincia: provincia || null, municipio: municipio || null, telefono: telefono || null, email: email || null,
+    nombre, cargo, provincia: provincia || null, municipio: municipio || null, distrito_municipal: (document.getElementById('cand-dm').value || null), telefono: telefono || null, email: email || null,
     partido: partidoSel || currentOrg?.nombre || null, organizacion_id: currentOrg?.id
   };
 
