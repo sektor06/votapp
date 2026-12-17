@@ -1977,13 +1977,6 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <div class="kpi-v tab-nums" id="kpi-dir">—</div>
           <div class="kpi-delta" id="kpi-dir-meta">— en campo</div>
         </div>
-        <div class="kpi" data-tone="prm" id="kpi-afil-card">
-          <div class="kpi-head">
-            <div class="kpi-l">Afiliados PRM</div>
-          </div>
-          <div class="kpi-v tab-nums" id="kpi-afil">—</div>
-          <div class="kpi-delta" id="kpi-afil-meta">— del padrón</div>
-        </div>
       </div>
 
       <!-- Panel grid -->
@@ -2974,7 +2967,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           </div>
           <div class="mf-group">
             <label class="mf-label">Partido</label>
-            <select class="mf-input" id="cand-partido-f"><option>PRM</option><option>PLD</option><option>FP</option><option>PRD</option><option>PRSC</option><option>Alianza País</option><option>Otro</option><option>Independiente</option></select>
+            <select class="mf-input" id="cand-partido-f"><option>PRM</option><option>PLD</option><option>FP</option><option>PRD</option><option>PRSC</option><option>PRSD</option><option>PHD</option><option>PQDC</option><option>PRI</option><option>BIS</option><option>ALPAÍS</option><option>DXC</option><option>PCR</option><option>PUN</option><option>APD</option><option>MODA</option><option>PLR</option><option>PPC</option><option>PNVC</option><option>UDC</option><option>OD</option><option>Alianza País</option><option>Otro</option><option>Independiente</option></select>
           </div>
         </div>
         <div class="mf-group" id="cand-dm-wrap" style="display:none;">
@@ -5441,13 +5434,10 @@ async function loadDashboard() {
     fmtPct(totalComp, totalPadron) + ' del padrón';
   document.getElementById('kpi-dir').textContent = fmtNum(totalDir);
   document.getElementById('kpi-dir-meta').textContent = totalDir + ' en campo';
-  document.getElementById('kpi-afil').textContent = fmtNum(totalAfil);
-  document.getElementById('kpi-afil-meta').textContent = fmtPct(totalAfil, totalPadron) + ' del padrón';
 
   if (miCandidato) {
-    ['kpi-padron', 'kpi-comp', 'kpi-afil'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '—'; });
+    ['kpi-padron', 'kpi-comp'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '—'; });
     const cd = document.getElementById('kpi-comp-delta'); if (cd && cd.querySelector('span')) cd.querySelector('span').textContent = '';
-    const am = document.getElementById('kpi-afil-meta'); if (am) am.textContent = '';
   }
 
   loadZonas();
@@ -10469,6 +10459,7 @@ const OG_MUNICIPIOS_PROV = {
 };
 let ogMuni = '';
 let ogMuniLista = null;
+let ogMuniEtiqueta = {};
 const ogZonaLabel = n => (String(n).length <= 2 ? 'Zona ' : '') + n;
 let ogZonaId = '';
 let ogRecintoId = '';
@@ -10493,7 +10484,7 @@ async function ogInit() {
     const [{ data: munTodos }, { data: ins }, { data: dmTodos }] = await Promise.all([
       prov ? db.from('catalogo_municipios').select('nombre,provincia') : Promise.resolve({ data: [] }),
       db.from('organigrama_instancias').select('territorio').eq('organizacion_id', currentOrg.id).eq('nivel', 'municipal'),
-      prov ? db.from('catalogo_distritos_municipales').select('nombre,provincia') : Promise.resolve({ data: [] })
+      prov ? db.from('catalogo_distritos_municipales').select('nombre,provincia,municipio') : Promise.resolve({ data: [] })
     ]);
     const set = new Set();
     const mun = (munTodos || []).filter(m => norm(m.provincia) === norm(prov));
@@ -10501,10 +10492,21 @@ async function ogInit() {
     const oficial = kOficial ? OG_MUNICIPIOS_PROV[kOficial] : null;
     if (oficial) oficial.forEach(n => set.add(n));
     else (mun || []).forEach(m => m.nombre && set.add(m.nombre));
-    (dmTodos || []).filter(d => norm(d.provincia) === norm(prov)).forEach(d => d.nombre && set.add(d.nombre));
-    (ins || []).forEach(i => i.territorio && set.add(i.territorio));
-    if (!set.size) set.add(currentOrg.nombre || 'Municipio');
-    ogMuniLista = [...set];
+    // Distritos municipales: se agrupan justo debajo de su municipio y llevan etiqueta
+    ogMuniEtiqueta = {};
+    const dms = (dmTodos || []).filter(d => norm(d.provincia) === norm(prov) && d.nombre);
+    const base = [...set];
+    const ordenada = [];
+    base.forEach(n => {
+      ordenada.push(n);
+      dms.filter(d => norm(d.municipio) === norm(n) && !set.has(d.nombre)).forEach(d => {
+        if (!ordenada.includes(d.nombre)) { ordenada.push(d.nombre); ogMuniEtiqueta[d.nombre] = d.nombre + ' (D.M. de ' + n + ')'; }
+      });
+    });
+    dms.forEach(d => { if (!ordenada.includes(d.nombre) && !set.has(d.nombre)) { ordenada.push(d.nombre); ogMuniEtiqueta[d.nombre] = d.nombre + ' (D.M. de ' + d.municipio + ')'; } });
+    (ins || []).forEach(i => { if (i.territorio && !ordenada.includes(i.territorio)) ordenada.push(i.territorio); });
+    if (!ordenada.length) ordenada.push(currentOrg.nombre || 'Municipio');
+    ogMuniLista = ordenada;
     if (!ogMuni) ogMuni = ogMuniLista[0];
     ogPintarMuni();
   }
@@ -10516,7 +10518,7 @@ function ogPintarMuni() {
   const zonal = ogConZona(ogNivel);
   const actual = zonal ? ogMuniZ : ogMuni;
   sel.innerHTML = (zonal ? '<option value="">Selecciona municipio…</option>' : '') +
-    (ogMuniLista || []).map(m => `<option value="${esc(m)}" ${m === actual ? 'selected' : ''}>${esc(m)}</option>`).join('');
+    (ogMuniLista || []).map(m => `<option value="${esc(m)}" ${m === actual ? 'selected' : ''}>${esc(ogMuniEtiqueta[m] || m)}</option>`).join('');
 }
 function ogPintarZonas() {
   const sel = document.getElementById('og-select-zona');
