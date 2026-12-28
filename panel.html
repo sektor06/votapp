@@ -4367,6 +4367,8 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
         <div class="content-h-r"><button class="btn-qr" onclick="loadConteoFinal()">↻ Actualizar</button></div>
       </div>
 
+      <div id="cf-niveles" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
+
       <div class="kpi-row" style="margin-bottom:16px;">
         <div class="kpi-card"><div class="kpi-n" id="cf-k-pct" style="color:var(--prm)">—</div><div class="kpi-l">Mesas reportadas</div></div>
         <div class="kpi-card"><div class="kpi-n" id="cf-k-conflicto" style="color:var(--dudoso)">—</div><div class="kpi-l">Actas en conflicto</div></div>
@@ -4392,6 +4394,14 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <div class="kpi-card"><div class="kpi-n" id="cf-v-fp" style="color:var(--mute)">—</div><div class="kpi-l">Fuerza del Pueblo</div></div>
           <div class="kpi-card"><div class="kpi-n" id="cf-v-otros" style="color:var(--mute)">—</div><div class="kpi-l">Otros</div></div>
         </div>
+      </div></div>
+
+      <div class="panel" style="margin-top:16px;"><div class="panel-b tight">
+        <div style="font-size:12px;font-weight:700;color:var(--mute);padding:14px 16px 6px;">RESUMEN POR NIVEL</div>
+        <table class="dt">
+          <thead><tr><th>Nivel</th><th class="num">Mesas reportadas</th><th class="num">En conflicto</th><th class="num">PRM</th><th class="num">PLD</th><th class="num">FP</th><th class="num">Otros</th></tr></thead>
+          <tbody id="cf-resumen-tb"></tbody>
+        </table>
       </div></div>
 
       <div id="cf-vacio" class="panel" style="display:none;margin-top:16px;"><div class="panel-b"><div class="empty"><div class="empty-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div class="empty-t">Todavía no hay actas reportadas</div><p class="empty-d">Este panel se llena solo, en vivo, a medida que los dirigentes suban sus actas desde la app el día de las elecciones.</p></div></div></div>
@@ -7617,32 +7627,51 @@ async function toggleEleccion() {
 // ═══ CONTEO FINAL — panel de métricas en vivo, día de elecciones ═══
 const TOTAL_MESAS_ESPERADAS = 171; // colegios_prm de San Pedro de Macorís
 
+let cfNivel = 'presidencial';
+function cfSetNivel(n) { cfNivel = n; loadConteoFinal(); }
 async function loadConteoFinal() {
   const { data: actas } = await db.from('actas_mesa').select('*');
-  const lista = actas || [];
+  const todas = actas || [];
+  const nivelDe = a => a.nivel || 'presidencial';
+  const lista = todas.filter(a => nivelDe(a) === cfNivel);
+
+  document.getElementById('cf-niveles').innerHTML = Object.entries(ACTA_NIVELES).map(([k, t]) =>
+    `<button type="button" class="filter-chip ${cfNivel === k ? 'active' : ''}" onclick="cfSetNivel('${k}')">${esc(t)} <span style="opacity:.7;">(${todas.filter(a => nivelDe(a) === k).length})</span></button>`).join('');
 
   const enConflicto = lista.filter(a => a.estado === 'conflicto');
   const confirmadaDoble = lista.filter(a => a.estado === 'confirmada_doble');
-  const activas = lista.filter(a => a.estado !== 'conflicto' && a.estado !== 'descartada');
+  const esActiva = a => a.estado !== 'conflicto' && a.estado !== 'descartada' && a.estado !== 'no_legible';
+  const activas = lista.filter(esActiva);
 
   document.getElementById('cf-k-total').textContent = lista.length;
   document.getElementById('cf-k-conflicto').textContent = enConflicto.length;
   document.getElementById('cf-k-doble').textContent = confirmadaDoble.length;
 
+  const mesasUnicas = new Set(activas.map(a => a.recinto_codigo + '|' + a.mesa)).size;
   const pct = TOTAL_MESAS_ESPERADAS > 0
-    ? Math.min(100, Math.round((activas.length / TOTAL_MESAS_ESPERADAS) * 100))
+    ? Math.min(100, Math.round((mesasUnicas / TOTAL_MESAS_ESPERADAS) * 100))
     : 0;
   document.getElementById('cf-k-pct').textContent = pct + '%';
-  document.getElementById('cf-pct-texto').textContent = `${activas.length} de ${TOTAL_MESAS_ESPERADAS} mesas`;
+  document.getElementById('cf-pct-texto').textContent = `${mesasUnicas} de ${TOTAL_MESAS_ESPERADAS} mesas · ${ACTA_NIVELES[cfNivel]}`;
   document.getElementById('cf-barra').style.width = pct + '%';
 
-  const sumar = campo => activas.reduce((s, a) => s + (a[campo] || 0), 0);
-  document.getElementById('cf-v-prm').textContent   = fmtNum(sumar('votos_prm'));
-  document.getElementById('cf-v-pld').textContent   = fmtNum(sumar('votos_pld'));
-  document.getElementById('cf-v-fp').textContent    = fmtNum(sumar('votos_fp'));
-  document.getElementById('cf-v-otros').textContent = fmtNum(sumar('votos_otros'));
+  const sumar = (arr, campo) => arr.reduce((s, a) => s + (a[campo] || 0), 0);
+  document.getElementById('cf-v-prm').textContent   = fmtNum(sumar(activas, 'votos_prm'));
+  document.getElementById('cf-v-pld').textContent   = fmtNum(sumar(activas, 'votos_pld'));
+  document.getElementById('cf-v-fp').textContent    = fmtNum(sumar(activas, 'votos_fp'));
+  document.getElementById('cf-v-otros').textContent = fmtNum(sumar(activas, 'votos_otros'));
 
-  document.getElementById('cf-vacio').style.display = lista.length ? 'none' : 'block';
+  document.getElementById('cf-resumen-tb').innerHTML = Object.entries(ACTA_NIVELES).map(([k, t]) => {
+    const l = todas.filter(a => nivelDe(a) === k), ac = l.filter(esActiva);
+    const mesas = new Set(ac.map(a => a.recinto_codigo + '|' + a.mesa)).size;
+    return `<tr style="${cfNivel === k ? 'background:var(--bg,#f8fafc);' : ''}cursor:pointer;" onclick="cfSetNivel('${k}')">
+      <td class="bold">${esc(t)}</td><td class="num">${mesas} de ${TOTAL_MESAS_ESPERADAS}</td>
+      <td class="num">${l.filter(a => a.estado === 'conflicto').length}</td>
+      <td class="num">${fmtNum(sumar(ac, 'votos_prm'))}</td><td class="num">${fmtNum(sumar(ac, 'votos_pld'))}</td>
+      <td class="num">${fmtNum(sumar(ac, 'votos_fp'))}</td><td class="num">${fmtNum(sumar(ac, 'votos_otros'))}</td></tr>`;
+  }).join('');
+
+  document.getElementById('cf-vacio').style.display = todas.length ? 'none' : 'block';
 }
 
 async function loadActas() {
