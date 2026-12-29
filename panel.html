@@ -1615,6 +1615,26 @@ function tsReset(id){if(_ts[id]&&window.turnstile){_ts[id].token='';try{turnstil
 window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstile&render=explicit" async defer></script>
+<style>
+#tour-ov{position:fixed;inset:0;z-index:9000;display:none}
+#tour-ov.on{display:block}
+#tour-spot{position:fixed;border-radius:10px;box-shadow:0 0 0 9999px rgba(15,23,42,.55);outline:2px solid #60a5fa;transition:all .25s ease;pointer-events:none}
+#tour-card{position:fixed;width:330px;max-width:calc(100vw - 24px);background:#fff;color:#1f2937;border-radius:14px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.25);font-family:inherit}
+#tour-card .tc-n{font-size:11px;color:#6b7280;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+#tour-card .tc-t{font-size:16px;font-weight:700;margin-bottom:4px}
+#tour-card .tc-d{font-size:13px;line-height:1.55;color:#4b5563;margin-bottom:14px}
+#tour-card .tc-f{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#tour-card .tc-dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:#d1d5db;margin-right:4px}
+#tour-card .tc-dots span.on{background:#2563eb}
+#tour-card button{font:inherit;font-size:13px;padding:7px 13px;border-radius:8px;border:1px solid #d1d5db;background:#fff;cursor:pointer;color:#111827}
+#tour-card button.p{background:#111827;color:#fff;border-color:#111827}
+#tour-card button.lnk{border:0;background:none;color:#6b7280;padding:0;font-size:12px;cursor:pointer}
+.ay-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px}
+.ay-item{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;font:inherit;font-size:13px;color:var(--mute);cursor:pointer}
+.ay-item.on{background:var(--prm-bg,#dbeafe);color:var(--prm,#1d4ed8);font-weight:700}
+.ay-steps{padding-left:20px;font-size:14px;line-height:1.8;margin:10px 0 16px}
+@media(max-width:760px){.ay-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
@@ -1896,6 +1916,11 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
       <button type="button" class="sb-item" id="sb-item-accesos" data-view="accesos" onclick="navTo('accesos')" style="display:none">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
         Usuarios y accesos
+      </button>
+      <div class="sb-section">Soporte</div>
+      <button type="button" class="sb-item" data-view="ayuda" onclick="navTo('ayuda')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Ayuda
       </button>
     </nav>
 
@@ -4361,6 +4386,17 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
       </div>
     </main>
 
+    <main class="content" id="view-ayuda" data-view-content style="display:none">
+      <div class="content-h">
+        <div class="content-h-l"><h1 class="content-title">Ayuda</h1><p class="content-sub">Manuales de cada módulo y recorrido guiado</p></div>
+        <div class="content-h-r" style="display:flex;gap:8px;"><input type="text" id="ay-buscar" placeholder="Buscar en los manuales…" oninput="ayudaPintar()" style="padding:8px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;min-width:210px;"><button class="btn-qr" onclick="tourIniciar(true)">▶ Ver recorrido</button></div>
+      </div>
+      <div class="panel"><div class="panel-b"><div class="ay-grid">
+        <div id="ay-lista"></div>
+        <div id="ay-detalle"></div>
+      </div></div></div>
+    </main>
+
     <main class="content" id="view-conteo" data-view-content style="display:none">
       <div class="content-h">
         <div class="content-h-l"><h1 class="content-title">Conteo de recinto</h1><p class="content-sub">Resultados en vivo, el día de las elecciones</p></div>
@@ -4410,6 +4446,8 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
 </div>
 
 <!-- ═══════════════ MODAL FICHA ═══════════════ -->
+<div id="tour-ov"><div id="tour-spot"></div><div id="tour-card"><div class="tc-n"><span id="tc-n"></span><button class="lnk" onclick="tourCerrar()">Saltar recorrido</button></div><div class="tc-t" id="tc-t"></div><div class="tc-d" id="tc-d"></div><div class="tc-f"><div class="tc-dots" id="tc-dots"></div><div><button id="tc-prev" onclick="tourIr(-1)">Anterior</button> <button class="p" id="tc-next" onclick="tourIr(1)">Siguiente</button></div></div></div></div>
+
 <div class="modal-bg" id="modal-ficha" onclick="if(event.target===this)closeModal()">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-h">
@@ -4838,6 +4876,7 @@ async function showApp() {
   loadDashboard();
   verificarSolicitudesPendientes();
   iniciarTiempoReal(org.id);
+  tourAutoIniciar();
 }
 
 function mostrarPantallaBloqueada(org) {
@@ -4997,7 +5036,7 @@ async function refrescarVista(forzar) {
 // ═══ NAV ═══
 window._vistaActual = 'dashboard';
 function navTo(view) {
-  if (modulosPermitidos && view !== 'dashboard' && !modulosPermitidos.includes(view)) {
+  if (modulosPermitidos && view !== 'dashboard' && view !== 'ayuda' && !modulosPermitidos.includes(view)) {
     toast('err', 'No tienes acceso a este módulo.');
     view = 'dashboard';
   }
@@ -5022,6 +5061,7 @@ function navTo(view) {
   if (view === 'aspiraciones') loadAspiraciones();
   if (view === 'candidatos') loadCandidatos();
   if (view === 'conteo') loadConteoFinal();
+  if (view === 'ayuda') ayudaPintar();
   if (view === 'solicitudes') loadSolicitudes();
   if (view === 'encuestas') loadEncuestas();
   if (view === 'logistica') loadLogistica();
@@ -5161,7 +5201,7 @@ function aplicarModulosPanel(modulos) {
   if (esAdmin) return;
   document.querySelectorAll('.sb-item[data-view]').forEach(i => {
     const v = i.dataset.view;
-    if (v !== 'dashboard' && !modulos.includes(v)) i.style.display = 'none';
+    if (v !== 'dashboard' && v !== 'ayuda' && !modulos.includes(v)) i.style.display = 'none';
   });
   // ocultar títulos de sección que quedaron sin ningún módulo visible
   document.querySelectorAll('.sb-section').forEach(sec => {
@@ -5406,6 +5446,111 @@ function toggleSidebar(open) {
   if (open) { sb.classList.add('open'); bd.classList.add('show'); }
   else { sb.classList.remove('open'); bd.classList.remove('show'); }
 }
+
+
+// ═══ AYUDA Y RECORRIDO GUIADO ═══
+const AYUDA_MANUALES = [
+  { k:'inicio', n:'Primeros pasos', rol:'Todos', min:3, t:'Qué es ATENAS y cómo moverte en el panel.', pasos:['El menú de la izquierda tiene todos tus módulos. Solo ves los que tu organización te activó.','El Dashboard resume tu campaña: electores, comprometidos, dirigentes y avance por zona.','El buscador de arriba encuentra a cualquier elector por cédula o nombre.','Cuando quieras repetir el recorrido, entra a Ayuda y toca "Ver recorrido".'] },
+  { k:'padron', n:'Padrón electoral', rol:'Administrador', min:4, t:'Buscar electores y marcar a tus comprometidos.', pasos:['Escribe una cédula o un nombre y toca buscar.','Abre la ficha del elector para ver sus datos y su recinto.','Marca la clasificación: seguro, probable o dudoso.','Exporta los resultados a Excel o PDF desde el botón de exportar.'] },
+  { k:'recintos', n:'Recintos', rol:'Administrador', min:3, t:'Consultar los recintos y sus colegios.', pasos:['Busca el recinto por nombre o código.','Mira la zona a la que pertenece y cuántos colegios tiene.','Abre un recinto para ver su información completa.'] },
+  { k:'organigrama', n:'Organigrama', rol:'Administrador', min:5, t:'Armar tu estructura por provincia, municipio, zona y recinto.', pasos:['Escoge el nivel: Provincia, Municipio, Zona o Recinto. Cada estructura empieza vacía.','Toca un cargo "Vacante" y busca a la persona. Solo aparecen personas ya registradas en la plataforma.','Guarda. Si la persona aún no tiene usuario, pídele que se registre en la app con su cédula.','Para borrar una estructura de municipio o zona usa el ícono de basura.'] },
+  { k:'dirigencial', n:'Dirigentes', rol:'Administrador', min:4, t:'Registrar y asignar a tus dirigentes.', pasos:['Agrega un dirigente con su cédula: los datos se completan solos desde el padrón.','Asígnale zona o colegio.','Revisa su avance en el listado y en el Dashboard.'] },
+  { k:'afiliados', n:'Afiliados', rol:'Administrador', min:3, t:'Ver y filtrar a tus militantes.', pasos:['Usa los filtros por zona y por dirigente.','Busca por cédula o nombre.','Exporta la lista cuando la necesites.'] },
+  { k:'candidatos', n:'Candidatos', rol:'Administrador', min:4, t:'Registrar candidatos con su territorio y partido.', pasos:['Toca agregar candidato y completa nombre, cargo y foto.','Escoge provincia, luego municipio y, si aplica, distrito municipal.','Selecciona el partido de la lista.','Guarda. El candidato queda disponible para que lo apoyen en la app.'] },
+  { k:'solicitudes', n:'Solicitudes', rol:'Administrador', min:3, t:'Aprobar quién se une a tu organización.', pasos:['Revisa las solicitudes de afiliación y de acceso que llegan.','Aprueba o rechaza cada una.','La persona recibe el acceso apenas la apruebas.'] },
+  { k:'montaje', n:'Estructura electoral', rol:'Administrador', min:6, t:'Comité de cada recinto y delegados por colegio.', pasos:['Por recinto: cada tarjeta muestra los cargos del comité y su cobertura. Toca "+ Agregar miembro".','Por colegio: escoge un recinto y asigna el delegado titular y el suplente de cada colegio.','Solo se puede asignar a personas ya registradas en la plataforma.','Sin cobertura: lista lo que todavía falta cubrir por zona.'] },
+  { k:'logistica', n:'Logística y Presupuesto', rol:'Administrador', min:5, t:'Presupuesto y gastos de la campaña.', pasos:['Crea una partida y escoge su categoría. Si no existe, usa "Agregar categoría…".','Asigna un responsable de la lista de usuarios de la plataforma.','Registra los gastos y compáralos con lo presupuestado.'] },
+  { k:'seguimiento', n:'Seguimiento', rol:'Día de elecciones', min:4, t:'Quién ya votó y quién falta.', pasos:['Abre la pestaña Afiliados: verás cuántos de los tuyos ya votaron, por zona y por hora.','Filtra por zona o recinto y busca por nombre.','Exporta la lista de quienes faltan por votar.','En Actas ves el estado de cada colegio.'] },
+  { k:'conteo', n:'Conteo de recinto', rol:'Día de elecciones', min:5, t:'Actas y resultados por nivel.', pasos:['Escoge el nivel: Presidencial, Senadores, Diputados o Municipal.','Mira mesas reportadas, actas en conflicto y votos por partido.','Si dos actas de la misma mesa no coinciden, revisa y escoge la correcta.','Si la foto no se lee, márcala como No legible para que se envíe de nuevo.'] },
+  { k:'accesos', n:'Usuarios y accesos', rol:'Administrador', min:4, t:'Dar acceso al panel a tu equipo.', pasos:['Invita a una persona por correo.','Marca los módulos que podrá ver.','Puedes cambiar o quitar el acceso cuando quieras.'] },
+  { k:'app', n:'App del delegado', rol:'Delegados', min:4, t:'Lo que hace el delegado desde su celular.', pasos:['Entra a la app con tu cédula.','En Seguimiento marca a quienes ya votaron en tu colegio.','Al cerrar, sube la foto del acta del nivel que corresponde.','Si el acta se marca como No legible, la subes de nuevo.'] }
+];
+let ayudaSel = 'inicio';
+function ayudaVisibles() {
+  return AYUDA_MANUALES.filter(m => m.k === 'inicio' || m.k === 'app' || (document.querySelector(`.sb-item[data-view="${m.k}"]`)?.offsetParent !== null));
+}
+function ayudaPintar() {
+  const q = (document.getElementById('ay-buscar')?.value || '').toLowerCase().trim();
+  let lista = ayudaVisibles();
+  if (q) lista = lista.filter(m => (m.n + ' ' + m.t + ' ' + m.pasos.join(' ')).toLowerCase().includes(q));
+  if (!lista.some(m => m.k === ayudaSel) && lista.length) ayudaSel = lista[0].k;
+  document.getElementById('ay-lista').innerHTML = lista.length ? lista.map(m => `<button class="ay-item ${m.k === ayudaSel ? 'on' : ''}" onclick="ayudaSel='${m.k}';ayudaPintar()">${esc(m.n)}</button>`).join('') : '<div style="color:var(--mute);font-size:13px;">Sin resultados.</div>';
+  const m = lista.find(x => x.k === ayudaSel);
+  document.getElementById('ay-detalle').innerHTML = m ? `<div style="font-size:18px;font-weight:700;">${esc(m.n)}</div>
+    <div style="font-size:12px;color:var(--mute);margin:2px 0 8px;">${esc(m.rol)} · ${m.min} min</div>
+    <div style="font-size:14px;">${esc(m.t)}</div>
+    <ol class="ay-steps">${m.pasos.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-qr" onclick="window.print()">Imprimir o guardar en PDF</button>${document.querySelector(`.sb-item[data-view="${m.k}"]`) ? `<button class="btn-qr" onclick="navTo('${m.k}')">Ir a este módulo</button>` : ''}</div>` : '';
+}
+const TOUR_TEXTOS = {
+  dashboard:'El resumen de tu campaña: electores, comprometidos, dirigentes y avance por zona.',
+  padron:'Busca a cualquier elector por cédula o nombre y marca a tus comprometidos.',
+  recintos:'Consulta los recintos y sus colegios.',
+  organigrama:'Arma tu estructura por provincia, municipio, zona y recinto. Solo se asignan personas registradas.',
+  dirigencial:'Registra a tus dirigentes y asígnales zona o colegio.',
+  afiliados:'Tus militantes, con filtros y exportación.',
+  candidatos:'Registra candidatos con provincia, municipio, distrito municipal y partido.',
+  solicitudes:'Aprueba quién se une a tu organización.',
+  montaje:'El comité de cada recinto y los delegados y suplentes de cada colegio, con su cobertura.',
+  logistica:'Presupuesto, categorías de gasto y responsables.',
+  seguimiento:'El día de elecciones: quién ya votó, quién falta, por zona y por hora. Se puede exportar.',
+  conteo:'Las actas y los resultados por nivel: presidencial, senadores, diputados y municipal.',
+  accesos:'Da acceso al panel a tu equipo, módulo por módulo.',
+  ayuda:'Aquí quedan los manuales de cada módulo y puedes volver a ver este recorrido cuando quieras.'
+};
+let tourPasos = [], tourI = 0;
+function tourIniciar(manual) {
+  const pasos = [{ el:null, t:'Bienvenido a ATENAS', d:'En un par de minutos te mostramos cada módulo. Puedes saltar el recorrido cuando quieras y repetirlo desde Ayuda.' }];
+  document.querySelectorAll('.sb-item[data-view]').forEach(b => {
+    const v = b.dataset.view;
+    if (b.offsetParent === null || !TOUR_TEXTOS[v]) return;
+    pasos.push({ el:b, t:(b.textContent || '').trim(), d:TOUR_TEXTOS[v] });
+  });
+  tourPasos = pasos; tourI = 0;
+  navTo('dashboard');
+  toggleSidebar(true);
+  document.getElementById('tour-ov').classList.add('on');
+  setTimeout(tourPintar, 150);
+}
+function tourPintar() {
+  const p = tourPasos[tourI], spot = document.getElementById('tour-spot'), card = document.getElementById('tour-card');
+  document.getElementById('tc-n').textContent = `Paso ${tourI + 1} de ${tourPasos.length}`;
+  document.getElementById('tc-t').textContent = p.t;
+  document.getElementById('tc-d').textContent = p.d;
+  document.getElementById('tc-dots').innerHTML = tourPasos.length > 12 ? '' : tourPasos.map((_, i) => `<span class="${i === tourI ? 'on' : ''}"></span>`).join('');
+  document.getElementById('tc-prev').style.visibility = tourI ? 'visible' : 'hidden';
+  document.getElementById('tc-next').textContent = tourI === tourPasos.length - 1 ? 'Terminar' : 'Siguiente';
+  if (p.el) {
+    p.el.scrollIntoView({ block:'nearest' });
+    const r = p.el.getBoundingClientRect();
+    spot.style.cssText = `left:${r.left - 4}px;top:${r.top - 2}px;width:${r.width + 8}px;height:${r.height + 4}px;display:block`;
+    const left = Math.min(r.right + 16, window.innerWidth - 342);
+    card.style.left = Math.max(12, left) + 'px';
+    card.style.top = Math.max(12, Math.min(r.top - 10, window.innerHeight - 230)) + 'px';
+    card.style.transform = 'none';
+  } else {
+    spot.style.cssText = 'left:50%;top:50%;width:0;height:0;display:block';
+    card.style.left = '50%'; card.style.top = '50%'; card.style.transform = 'translate(-50%,-50%)';
+  }
+}
+function tourIr(d) {
+  if (d > 0 && tourI === tourPasos.length - 1) return tourCerrar();
+  tourI = Math.max(0, Math.min(tourPasos.length - 1, tourI + d));
+  tourPintar();
+}
+async function tourCerrar() {
+  document.getElementById('tour-ov').classList.remove('on');
+  toggleSidebar(false);
+  try { await db.from('tour_visto').upsert({ scope:'panel' }, { onConflict:'auth_user_id,scope' }); } catch (e) { /* no crítico */ }
+}
+async function tourAutoIniciar() {
+  try {
+    const { data, error } = await db.from('tour_visto').select('scope').eq('scope', 'panel').maybeSingle();
+    if (error) return;
+    if (!data) setTimeout(() => tourIniciar(false), 800);
+  } catch (e) { /* sin recorrido automático */ }
+}
+window.addEventListener('resize', () => { if (document.getElementById('tour-ov').classList.contains('on')) tourPintar(); });
 
 // ═══ DASHBOARD ═══
 let _dashZonasListas = false;
