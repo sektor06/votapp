@@ -2552,6 +2552,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <p class="content-sub" id="og-sub">Cargando…</p>
         </div>
         <div class="content-h-r" style="display:flex;gap:8px;">
+          <button class="btn-secondary" onclick="tourModulo('organigrama')" style="font-size:12px;padding:8px 14px;" title="Cómo funciona este módulo">? Cómo funciona</button>
           <button class="btn-secondary" onclick="ogAgregarTodosComoDirigentes()" style="display:flex;align-items:center;gap:6px;padding:9px 16px;font-size:13px;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             Agregar todos como dirigentes
@@ -3812,6 +3813,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <p class="content-sub" id="mont-sub">Miembros del recinto por puesto y mesa</p>
         </div>
         <div class="content-h-r" style="display:flex;gap:8px;">
+          <button class="btn-secondary" onclick="tourModulo('montaje')" style="font-size:12px;padding:8px 14px;" title="Cómo funciona este módulo">? Cómo funciona</button>
           <button class="btn-secondary" onclick="exportarMontaje()" style="font-size:12px;padding:8px 14px;">↓ Exportar</button>
           <button class="btn-primary" onclick="abrirModalDelegado()" style="display:flex;align-items:center;gap:5px;font-size:12px;padding:8px 14px;">
             <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -4197,6 +4199,7 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
           <p class="content-sub" id="seg-sub">Monitoreo en vivo · Día de elecciones</p>
         </div>
         <div class="content-h-r" style="display:flex;gap:8px;align-items:center;">
+          <button class="btn-secondary" onclick="tourModulo('seguimiento')" style="font-size:12px;padding:8px 14px;" title="Cómo funciona este módulo">? Cómo funciona</button>
           <div id="seg-live-badge" style="display:flex;align-items:center;gap:6px;background:#fee2e2;border:1px solid #fca5a5;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;color:#dc2626;">
             <span style="width:8px;height:8px;border-radius:50%;background:#dc2626;animation:pulse 1.5s infinite;display:inline-block;"></span>
             EN VIVO
@@ -4400,7 +4403,8 @@ window.onloadTurnstile=function(){tsRender('ts-login');tsRender('ts-olvido');};
     <main class="content" id="view-conteo" data-view-content style="display:none">
       <div class="content-h">
         <div class="content-h-l"><h1 class="content-title">Conteo de recinto</h1><p class="content-sub">Resultados en vivo, el día de las elecciones</p></div>
-        <div class="content-h-r"><button class="btn-qr" onclick="loadConteoFinal()">↻ Actualizar</button></div>
+        <div class="content-h-r">
+          <button class="btn-secondary" onclick="tourModulo('conteo')" style="font-size:12px;padding:8px 14px;" title="Cómo funciona este módulo">? Cómo funciona</button><button class="btn-qr" onclick="loadConteoFinal()">↻ Actualizar</button></div>
       </div>
 
       <div id="cf-niveles" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
@@ -5498,35 +5502,107 @@ const TOUR_TEXTOS = {
   accesos:'Da acceso al panel a tu equipo, módulo por módulo.',
   ayuda:'Aquí quedan los manuales de cada módulo y puedes volver a ver este recorrido cuando quieras.'
 };
-let tourPasos = [], tourI = 0;
+const TOURS_MOD = {
+  montaje: [
+    { sel:'#view-montaje .content-h-l', t:'Estructura electoral', d:'Aquí armas quién cubre cada recinto y cada colegio el día de elecciones: el comité del recinto, y el delegado titular y el suplente de cada colegio.' },
+    { sel:'#view-montaje .kpi-row', t:'Indicadores', d:'De un vistazo: cuántos cargos se necesitan, cuántos están cubiertos, cuántos faltan y el porcentaje de cobertura.' },
+    { sel:'#mont-f-zona', t:'Filtros', d:'Filtra por zona, por cargo o por cobertura, o busca a una persona por nombre o cédula. Los filtros afectan todas las pestañas.' },
+    { pre:() => switchMontTab('recintos'), sel:'#mtab-recintos', t:'Por recinto', d:'Una tarjeta por recinto con su comité (los 10 cargos). Cada tarjeta muestra cuántos cargos están cubiertos y el porcentaje. Toca "+ Agregar miembro" dentro de la tarjeta para asignar un cargo.' },
+    { pre:() => switchMontTab('colegios'), sel:'#mtab-colegios', t:'Por colegio', d:'Escoge un recinto y verás sus colegios. Cada colegio tiene un puesto de delegado titular y uno de suplente. Toca "+ Agregar" en el puesto vacante.' },
+    { sel:'#col-recinto', t:'Escoge el recinto', d:'Con este selector abres los colegios de un recinto. Sin escoger ninguno ves un resumen de todos los recintos con su cobertura.' },
+    { pre:() => switchMontTab('delegados'), sel:'#mtab-delegados', t:'Lista de delegados', d:'Todos los delegados y miembros en una sola tabla, para revisarlos, editarlos o quitarlos.' },
+    { pre:() => switchMontTab('vacias'), sel:'#mtab-vacias', t:'Sin cobertura', d:'Lo que todavía falta cubrir, por zona: dirigentes, cargos del comité y delegados.' },
+    { sel:'#view-montaje .content-h-r .btn-primary', t:'Agregar miembro', d:'Abre el formulario: escoges a la persona (debe estar registrada en la plataforma), su cargo, el recinto y el colegio, y puedes dejar notas. Con "Exportar" bajas todo a Excel o PDF.' }
+  ],
+  seguimiento: [
+    { sel:'#view-seguimiento .content-h-l', t:'Seguimiento', d:'Es el panel del día de elecciones: quién ya votó, quién falta y cómo va cada zona, recinto y colegio, en vivo.' },
+    { sel:'#eleccion-switch-btn', t:'Interruptor de elección', d:'Activa o desactiva el modo elección. Cuando está activo, los delegados pueden marcar votos desde la app.' },
+    { sel:'#view-seguimiento .kpi-row', t:'Indicadores', d:'Votos registrados, porcentaje, recintos reportando, pendientes y actas recibidas.' },
+    { pre:() => switchSegTab('mapa'), sel:'#stab-mapa', t:'Mapa en vivo', d:'El avance por zona en tiempo real, sin recargar la página.' },
+    { pre:() => switchSegTab('recintos'), sel:'#stab-recintos', t:'Por recinto', d:'Una tabla con el avance de cada recinto, para ver cuáles van lentos.' },
+    { pre:() => switchSegTab('colegios'), sel:'#stab-colegios', t:'Por colegio', d:'El detalle por colegio y los que más falta tienen.' },
+    { pre:() => switchSegTab('afiliados'), sel:'#stab-afiliados', t:'Afiliados', d:'Solo tus afiliados: cuántos ya votaron y cuántos faltan, por zona y por hora. El estado se actualiza solo.' },
+    { sel:'#sa-q', t:'Buscar y filtrar', d:'Usa "Sin votar" o "Ya votaron", filtra por zona o recinto y busca por nombre o cédula.' },
+    { sel:'#spanel-afiliados button[onclick="saExportar()"]', t:'Exportar', d:'Baja la lista de quienes faltan por votar a Excel, PDF o CSV, para llamarlos o llevarlos a votar.' },
+    { pre:() => switchSegTab('actas'), sel:'#stab-actas', t:'Actas', d:'El estado del acta de cada colegio: recibida, digitada, confirmada o no legible. Escoge el nivel: presidencial, senadores, diputados o municipal.' },
+    { pre:() => switchSegTab('alertas'), sel:'#stab-alertas', t:'Alertas', d:'Avisos de lo que requiere atención, como actas en conflicto o recintos sin reportar.' }
+  ],
+  conteo: [
+    { sel:'#view-conteo .content-h-l', t:'Conteo de recinto', d:'Los resultados que llegan de las actas, en vivo, el día de las elecciones.' },
+    { sel:'#cf-niveles', t:'Niveles', d:'Escoge el nivel: presidencial, senadores, diputados o municipal. Todo lo de abajo corresponde al nivel que escojas.' },
+    { sel:'#view-conteo .kpi-row', t:'Indicadores', d:'Mesas reportadas, actas en conflicto, confirmadas por doble digitación y actas recibidas.' },
+    { sel:'#cf-barra', t:'Avance del conteo', d:'La barra muestra cuántas mesas ya reportaron del total esperado.' },
+    { sel:'#cf-v-prm', t:'Votos acumulados', d:'Los votos por partido de las actas confirmadas o pendientes. No incluye actas descartadas, en conflicto o no legibles.' },
+    { sel:'#cf-resumen-tb', t:'Resumen por nivel', d:'Los cuatro niveles lado a lado. Toca una fila para abrir ese nivel.' }
+  ],
+  organigrama: [
+    { sel:'#view-organigrama .content-h-l', t:'Organigrama', d:'Aquí armas tu estructura: quién ocupa cada cargo en la provincia, el municipio, la zona y el recinto. Todo empieza vacío y lo creas tú.' },
+    { sel:'#og-tab-provincial', t:'Niveles', d:'Provincia, Municipio, Zona y Recinto. Escoge el nivel donde quieres trabajar.' },
+    { pre:() => ogCambiarNivel('municipal'), sel:'#og-select-muni', t:'Municipio o distrito municipal', d:'Escoge el territorio. Los distritos municipales aparecen debajo de su municipio, marcados con "(D.M. de …)".' },
+    { sel:'#og-btn-nueva', t:'+ Nueva', d:'Crea una estructura vacía para ese territorio.' },
+    { sel:'#og-btn-eliminar', t:'Eliminar', d:'Borra una estructura de municipio o zona que ya no necesitas. Te pide confirmar antes.' },
+    { sel:'#og-k-total', t:'Indicadores', d:'Cuántos cargos hay, cuántos están cubiertos, cuántos vacantes y cuántos pendientes.' },
+    { sel:'#og-content', t:'Cargos', d:'Cada cargo muestra "Vacante" o la persona que lo ocupa. Toca "Vacante" para asignar: solo puedes elegir personas ya registradas en la plataforma. Si no la encuentras, pídele que se registre en la app con su cédula.' }
+  ]
+};
+let tourPasos = [], tourI = 0, tourModo = 'general';
 function tourIniciar(manual) {
-  const pasos = [{ el:null, t:'Bienvenido a ATENAS', d:'En un par de minutos te mostramos cada módulo. Puedes saltar el recorrido cuando quieras y repetirlo desde Ayuda.' }];
+  const pasos = [{ t:'Bienvenido a ATENAS', d:'En un par de minutos te mostramos cada módulo y lo que puedes hacer dentro de él. Puedes saltar el recorrido cuando quieras y repetirlo desde Ayuda.' }];
   document.querySelectorAll('.sb-item[data-view]').forEach(b => {
     const v = b.dataset.view;
     if (b.offsetParent === null || !TOUR_TEXTOS[v]) return;
-    pasos.push({ el:b, t:(b.textContent || '').trim(), d:TOUR_TEXTOS[v] });
+    pasos.push({ el:b, t:(b.textContent || '').trim(), d:TOUR_TEXTOS[v] + (TOURS_MOD[v] ? ' A continuación entramos al módulo.' : '') });
+    if (TOURS_MOD[v]) TOURS_MOD[v].forEach(x => pasos.push(Object.assign({ view:v }, x)));
   });
-  tourPasos = pasos; tourI = 0;
+  tourPasos = pasos; tourI = 0; tourModo = 'general';
   navTo('dashboard');
   toggleSidebar(true);
   document.getElementById('tour-ov').classList.add('on');
   setTimeout(tourPintar, 150);
 }
-function tourPintar() {
-  const p = tourPasos[tourI], spot = document.getElementById('tour-spot'), card = document.getElementById('tour-card');
+function tourModulo(k) {
+  if (!TOURS_MOD[k]) return;
+  tourPasos = TOURS_MOD[k].map(x => Object.assign({ view:k }, x)); tourI = 0; tourModo = 'modulo';
+  navTo(k);
+  document.getElementById('tour-ov').classList.add('on');
+  setTimeout(tourPintar, 300);
+}
+async function tourBuscar(sel) {
+  for (let i = 0; i < 15; i++) {
+    const el = document.querySelector(sel);
+    if (el && el.offsetParent !== null) return el;
+    await new Promise(r => setTimeout(r, 100));
+  }
+  return null;
+}
+let tourTicket = 0;
+async function tourPintar() {
+  const mi = ++tourTicket, p = tourPasos[tourI], spot = document.getElementById('tour-spot'), card = document.getElementById('tour-card');
   document.getElementById('tc-n').textContent = `Paso ${tourI + 1} de ${tourPasos.length}`;
   document.getElementById('tc-t').textContent = p.t;
   document.getElementById('tc-d').textContent = p.d;
   document.getElementById('tc-dots').innerHTML = tourPasos.length > 12 ? '' : tourPasos.map((_, i) => `<span class="${i === tourI ? 'on' : ''}"></span>`).join('');
   document.getElementById('tc-prev').style.visibility = tourI ? 'visible' : 'hidden';
   document.getElementById('tc-next').textContent = tourI === tourPasos.length - 1 ? 'Terminar' : 'Siguiente';
-  if (p.el) {
-    p.el.scrollIntoView({ block:'nearest' });
-    const r = p.el.getBoundingClientRect();
-    spot.style.cssText = `left:${r.left - 4}px;top:${r.top - 2}px;width:${r.width + 8}px;height:${r.height + 4}px;display:block`;
-    const left = Math.min(r.right + 16, window.innerWidth - 342);
-    card.style.left = Math.max(12, left) + 'px';
-    card.style.top = Math.max(12, Math.min(r.top - 10, window.innerHeight - 230)) + 'px';
+  let el = p.el || null;
+  if (p.view) {
+    if (window._vistaActual !== p.view) navTo(p.view);
+    toggleSidebar(false);
+    try { if (p.pre) await p.pre(); } catch (e) { /* la pestaña puede no estar lista */ }
+    el = p.sel ? await tourBuscar(p.sel) : null;
+  } else if (p.el) { toggleSidebar(true); }
+  if (mi !== tourTicket) return;
+  if (el) {
+    el.scrollIntoView({ block: p.view ? 'center' : 'nearest' });
+    await new Promise(r => setTimeout(r, 120));
+    if (mi !== tourTicket) return;
+    const r = el.getBoundingClientRect(), cw = card.offsetWidth || 330, ch = card.offsetHeight || 190;
+    spot.style.cssText = `left:${r.left - 4}px;top:${r.top - 3}px;width:${r.width + 8}px;height:${r.height + 6}px;display:block`;
+    let left, top;
+    if (!p.view) { left = r.right + 16; top = r.top - 10; }
+    else { left = r.left; top = (r.bottom + 14 + ch < window.innerHeight) ? r.bottom + 14 : Math.max(12, r.top - ch - 14); }
+    card.style.left = Math.max(12, Math.min(left, window.innerWidth - cw - 12)) + 'px';
+    card.style.top = Math.max(12, Math.min(top, window.innerHeight - ch - 12)) + 'px';
     card.style.transform = 'none';
   } else {
     spot.style.cssText = 'left:50%;top:50%;width:0;height:0;display:block';
@@ -5539,8 +5615,10 @@ function tourIr(d) {
   tourPintar();
 }
 async function tourCerrar() {
+  tourTicket++;
   document.getElementById('tour-ov').classList.remove('on');
   toggleSidebar(false);
+  if (tourModo === 'modulo') return;
   try { await db.from('tour_visto').upsert({ scope:'panel' }, { onConflict:'auth_user_id,scope' }); } catch (e) { /* no crítico */ }
 }
 async function tourAutoIniciar() {
